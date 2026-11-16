@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
-import { apiPassword, apiUsername } from './api'
+import { apiGET, apiPassword, apiUsername } from './api'
 
 const router = useRouter()
 
+const loading = ref(false)
+const lastError = ref('')
 async function login() {
+	lastError.value = ''
 	apiUsername.value = username.value
 	apiPassword.value = password.value
+	try {
+		loading.value = true
+		await (await apiGET('repository/branches')).json()
+	} catch (error) {
+		lastError.value = '错误：' + error
+		return
+	} finally {
+		loading.value = false
+	}
 	router.push('/')
 }
 
@@ -26,7 +38,8 @@ const passwordId = useId()
 			<label :for="passwordId">令牌</label>
 			<input v-model="password" :id="passwordId" type="password" autocomplete="current-password" required>
 		</div>
-		<button :disabled="false">登录</button>
+		<button :disabled="loading">登录</button>
+		<output v-text="lastError" />
 	</form>
 </template>
 
@@ -43,5 +56,10 @@ h1 {
 div {
 	display: grid;
 	grid-template-columns: auto auto;
+}
+
+output {
+	color: red;
+	white-space: pre-wrap;
 }
 </style>

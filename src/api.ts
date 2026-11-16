@@ -18,7 +18,7 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
 	init.headers = headers
 	const response = await fetch(new URL(path, apiBase.value), init)
 	if (!response.ok) {
-		throw `${response.status} ${response.statusText} ${await response.text()}`
+		throw `${response.status} ${response.statusText}\n${await response.text()}`
 	}
 	return response
 }

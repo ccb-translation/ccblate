@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { useLocalStorage } from '@vueuse/core'
-import { apiGET } from './api'
 import { onMounted } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import { apiGET } from './api.ts'
+import type { GlobalState, ProjectMetadata } from './types.ts'
+import Form from './Form.vue'
 
-type Project = {
-	id: string,
-	title: string,
-	created_at: number,
-	updated_at: number,
-	cover_image: string,
-}
-const projects = useLocalStorage<Project[]>('projects', [])
+const projects = useLocalStorage<ProjectMetadata[]>('projects', [])
 
 async function refresh() {
-	const data = await (await apiGET('repository/files/ccblate.json?ref=main')).json()
-	projects.value = data.projects ?? []
-	// apiPUT('repository/files/ccblate.json', {branch:'main',commit_message:'.',content: "{}"})
+	const data: GlobalState = await (await apiGET('repository/files/ccblate.json/raw?ref=main')).json()
+	data.projects ??= []
+	data.projects.sort((a, b) => b.updated_at - a.updated_at)
+	projects.value = data.projects
 }
 
 onMounted(refresh)
@@ -23,7 +19,7 @@ onMounted(refresh)
 
 <template>
 	<RouterLink to="/new">创建</RouterLink>
-	<button @click="refresh">刷新</button>
+	<Form submit-label="刷新" :submit="refresh" />
 	<table border="1">
 		<thead>
 			<tr>
@@ -33,8 +29,16 @@ onMounted(refresh)
 		</thead>
 		<tbody>
 			<tr v-for="row in projects">
-				<td><RouterLink :to="'/projects/' + row.id">{{ row.title }}</RouterLink></td>
-				<td>{{ row.updated_at }}</td>
+				<td>
+					<RouterLink :to="'/projects/' + encodeURIComponent(row.id)">
+						<template v-if="row.title">{{ row.title }}</template>
+						<i v-else>无标题</i>
+					</RouterLink>
+				</td>
+				<td :title="'创建于 ' + new Date(row.created_at).toLocaleDateString()">
+					{{ new Date(row.updated_at).toLocaleDateString() }}
+					{{ new Date(row.updated_at).toLocaleTimeString() }}
+				</td>
 			</tr>
 		</tbody>
 	</table>

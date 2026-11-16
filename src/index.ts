@@ -4,6 +4,7 @@ import { apiUsername } from './api'
 import App from './App.vue'
 import LoginView from './LoginView.vue'
 import ProjectListView from './ProjectListView.vue'
+import ProjectView from './ProjectView.vue'
 import CreateProjectView from './CreateProjectView.vue'
 import NotFound from './NotFound.vue'
 
@@ -21,6 +22,7 @@ const router = createRouter({
 		},
 		{ path: '/login', name: 'Login', component: LoginView },
 		{ path: '/new', component: CreateProjectView },
+		{ path: '/projects/:id', component: ProjectView, props: true },
 		{ path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
 	],
 })

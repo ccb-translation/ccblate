@@ -1,5 +1,13 @@
 import { apiGET } from './api.ts'
 
+/**
+ * 按某种钦定的格式序列化数据为JSON，用于保存的文件。
+ * 保持数据格式一致有助于外部工具比较版本间差异。
+ */
+export function jsonify(data: unknown): string {
+	return JSON.stringify(data, undefined, '\t') + '\n'
+}
+
 export type ProjectMetadata = {
 	id: string,
 	title: string,

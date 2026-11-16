@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { apiGET } from './api.ts'
-import type { GlobalState, ProjectMetadata } from './types.ts'
+import type { GlobalState, ProjectMetadata } from './model.ts'
 import Form from './Form.vue'
 
 const projects = useLocalStorage<ProjectMetadata[]>('projects', [])

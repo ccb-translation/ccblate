@@ -2,7 +2,7 @@
 import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiGET, apiPOST } from './api.ts'
-import type { GlobalState, Project } from './types.ts'
+import type { GlobalState, Project } from './model.ts'
 import Form from './Form.vue'
 
 const router = useRouter()

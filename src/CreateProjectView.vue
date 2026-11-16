@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
-import { apiGET, apiPOST } from './api.ts'
-import type { GlobalState, Project } from './model.ts'
+import { apiPOST } from './api.ts'
+import { fetchGlobalState, type Project } from './model.ts'
 import Form from './Form.vue'
 
 const router = useRouter()
@@ -10,8 +10,7 @@ const id = ref('')
 const title = ref('')
 
 async function createProject() {
-	const data: GlobalState = await (await apiGET('repository/files/ccblate.json/raw?ref=main')).json()
-	data.projects ??= []
+	const data = await fetchGlobalState()
 	const existingIds = new Set(data.projects.map(project => project.id))
 	if (!id.value) {
 		let nextId = 1
@@ -26,6 +25,7 @@ async function createProject() {
 		title: title.value,
 		created_at: now,
 		updated_at: now,
+		cover_image: '',
 	})
 	await apiPOST('repository/commits', {
 		branch: 'main',
@@ -38,7 +38,10 @@ async function createProject() {
 			action: 'create',
 			file_path: `${id.value}/ccblate.json`,
 			content: JSON.stringify({
-				annotation_categories: [],
+				annotation_categories: [
+					{ id: '0', name: '框内', color: '#ff0000' },
+					{ id: '1', name: '框外', color: '#0000ff' },
+				],
 				pages: [],
 			} satisfies Project, undefined, '\t'),
 		}],

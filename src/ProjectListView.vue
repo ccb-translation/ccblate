@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
-import { apiGET } from './api.ts'
-import type { GlobalState, ProjectMetadata } from './model.ts'
+import { fetchGlobalState, type ProjectMetadata } from './model.ts'
 import Form from './Form.vue'
 
 const projects = useLocalStorage<ProjectMetadata[]>('projects', [])
 
 async function refresh() {
-	const data: GlobalState = await (await apiGET('repository/files/ccblate.json/raw?ref=main')).json()
-	data.projects ??= []
-	data.projects.sort((a, b) => b.updated_at - a.updated_at)
-	projects.value = data.projects
+	projects.value = (await fetchGlobalState()).projects
 }
 
 onMounted(refresh)

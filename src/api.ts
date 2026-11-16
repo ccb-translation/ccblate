@@ -1,0 +1,44 @@
+import { computed } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+
+export const apiUsername = useLocalStorage('apiUsername', '', { listenToStorageChanges: false })
+export const apiPassword = useLocalStorage('apiPassword', '', { listenToStorageChanges: false })
+const apiBase = computed(() => {
+	const [project, domain] = apiUsername.value.split('@', 2)
+	if (!project || !domain) return 'invalid username'
+	return `https://${domain}/api/v4/projects/${encodeURIComponent(project)}/`
+})
+
+async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+	if (!apiUsername.value) {
+		throw '未提供凭据'
+	}
+	const headers = new Headers(init.headers)
+	headers.set('PRIVATE-TOKEN', apiPassword.value)
+	init.headers = headers
+	const response = await fetch(new URL(path, apiBase.value), init)
+	if (!response.ok) {
+		throw `${response.status} ${response.statusText} ${await response.text()}`
+	}
+	return response
+}
+
+export function apiGET(path: string, params?: Record<string, string>): Promise<Response> {
+	return apiFetch(params ? path + '?' + new URLSearchParams(params) : path)
+}
+
+function apiJSON(method: string, path: string, body: unknown): Promise<Response> {
+	return apiFetch(path, {
+		method: method,
+		body: JSON.stringify(body),
+		headers: { 'Content-Type': 'application/json' },
+	})
+}
+
+export function apiPOST(path: string, body: unknown): Promise<Response> {
+	return apiJSON('POST', path, body)
+}
+
+export function apiPUT(path: string, body: unknown): Promise<Response> {
+	return apiJSON('PUT', path, body)
+}

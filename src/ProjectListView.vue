@@ -15,7 +15,7 @@ const refresh = useAsyncState(async () => {
 <template>
 	<RouterLink to="/new">创建</RouterLink>
 	<Form submit-label="刷新" :effect="refresh" />
-	<table border="1">
+	<table>
 		<thead>
 			<tr>
 				<th>标题</th>

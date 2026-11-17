@@ -24,13 +24,38 @@ watch(() => props.id, () => refresh.execute())
 </script>
 
 <template>
-	<RouterLink to="/">项目列表</RouterLink>
-	<Form submit-label="刷新" :effect="refresh" />
-	<main v-if="localProject">
-		<h1>{{ id }}</h1>
-		{{ localProject }}
+	<main>
+		<nav>
+			<RouterLink to="/">
+				<img src="/src/favicon.svg" alt="ccblate">
+			</RouterLink>
+			<Form submit-label="刷新" :effect="refresh" />
+		</nav>
+		<template v-if="localProject">
+			<h1>{{ id }}</h1>
+			{{ localProject }}
+		</template>
 	</main>
-	<div v-else-if="refresh.isLoading.value">
-		Loading
-	</div>
 </template>
+
+<style scoped>
+main {
+	background: gray;
+	display: flex;
+	flex-direction: column;
+}
+
+nav {
+	display: flex;
+}
+
+@media (min-aspect-ratio: 1 / 1) {
+	main {
+		flex-direction: row;
+	}
+
+	nav {
+		flex-direction: column;
+	}
+}
+</style>

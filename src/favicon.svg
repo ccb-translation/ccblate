@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30">
+<path fill="url(#a)" d="M17 13c-4-2-9-6-16-3 4 3 4.6 8 11 8-3 4 5 8 7 7s1-5 0-8c2 2 5 6 7 6s5-7-1-9c3-2-1-4 1-10-4.8 0-8 6-9 9"/>
+<radialGradient id="a" cx="12" cy="5" r="16" gradientUnits="userSpaceOnUse">
+<stop stop-color="#87d"/>
+<stop offset="1" stop-color="#83b"/>
+</radialGradient>
+</svg>

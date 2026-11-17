@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { StorageSerializers, useAsyncState, useLocalStorage } from '@vueuse/core'
+import { apiUsername } from './api.ts';
 import { fetchProject, type Project } from './model.ts'
 import Form from './Form.vue'
 
@@ -8,7 +9,7 @@ const props = defineProps<{
 	id: string,
 }>()
 const localProject = useLocalStorage<Project | undefined>(
-	computed(() => 'project ' + props.id),
+	computed(() => apiUsername.value + 'project ' + props.id),
 	undefined,
 	{ serializer: StorageSerializers.object },
 )

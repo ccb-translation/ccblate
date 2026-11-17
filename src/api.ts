@@ -18,7 +18,13 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
 	init.headers = headers
 	const response = await fetch(new URL(path, apiBase.value), init)
 	if (!response.ok) {
-		throw `${response.status} ${response.statusText}\n${await response.text()}`
+		if (response.status === 401) {
+			apiUsername.value = apiPassword.value = ''
+			throw '凭据无效，请重新登录'
+		}
+		throw `${init.method ?? 'GET'} ${path}
+${response.status} ${response.statusText}
+${await response.text()}`
 	}
 	return response
 }

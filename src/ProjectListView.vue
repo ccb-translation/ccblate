@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useAsyncState, useLocalStorage } from '@vueuse/core'
+import { apiUsername } from './api.ts'
 import { fetchGlobalState, type ProjectMetadata } from './model.ts'
 import Form from './Form.vue'
 
-const projects = useLocalStorage<ProjectMetadata[]>('projects', [])
+const projects = useLocalStorage<ProjectMetadata[]>(computed(() => apiUsername.value + ' projects'), [])
 
 const refresh = useAsyncState(async () => {
 	projects.value = (await fetchGlobalState()).data.projects

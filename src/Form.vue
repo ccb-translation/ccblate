@@ -23,7 +23,7 @@ const error = toRef(props.effect.error)
 		</fieldset>
 		<button :disabled="isLoading">{{ submitLabel }}</button>
 		<svg v-show="isLoading"><!--loading icon--></svg>
-		<output v-if="error">错误：{{ String(error) }}</output>
+		<output v-if="error">{{ String(error) }}</output>
 	</form>
 </template>
 

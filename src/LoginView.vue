@@ -2,7 +2,7 @@
 import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
-import { apiGET, apiPassword, apiUsername } from './api.ts'
+import { apiPOST, apiPassword, apiUsername } from './api.ts'
 import Form from './Form.vue'
 
 const router = useRouter()
@@ -10,7 +10,17 @@ const router = useRouter()
 const login = useAsyncState(async () => {
 	apiUsername.value = username.value
 	apiPassword.value = password.value
-	await (await apiGET('repository/branches')).json()
+	try {
+		await apiPOST('repository/files/ccblate.json', {
+			branch: 'main',
+			commit_message: '.',
+			content: '{}',
+		})
+	} catch (error) {
+		if (!(typeof error === 'string' && error.includes('A file with this name already exists'))) {
+			throw error;
+		}
+	}
 	await router.push('/')
 }, undefined, { immediate: false })
 

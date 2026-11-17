@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { StorageSerializers, useLocalStorage, watchImmediate } from '@vueuse/core'
+import { computed, watch } from 'vue'
+import { StorageSerializers, useAsyncState, useLocalStorage } from '@vueuse/core'
 import { fetchProject, type Project } from './model.ts'
 import Form from './Form.vue'
 
@@ -12,33 +12,24 @@ const localProject = useLocalStorage<Project | undefined>(
 	undefined,
 	{ serializer: StorageSerializers.object },
 )
-const lastError = ref('')
 
-async function refresh() {
-	lastError.value = ''
+const refresh = useAsyncState(async () => {
 	const id = props.id
-	const data = await fetchProject(id)
+	const { data } = await fetchProject(id)
 	if (id === props.id) localProject.value = data
-}
+}, undefined)
 
-watchImmediate(() => props.id, async () => {
-	try {
-		await refresh()
-	} catch (error) {
-		lastError.value = '错误：' + error
-	}
-})
+watch(() => props.id, () => refresh.execute())
 </script>
 
 <template>
 	<RouterLink to="/">项目列表</RouterLink>
+	<Form submit-label="刷新" :effect="refresh" />
 	<main v-if="localProject">
 		<h1>{{ id }}</h1>
-		<Form submit-label="刷新" :submit="refresh" />
-		<output v-if="lastError" v-text="lastError" />
 		{{ localProject }}
 	</main>
-	<div v-else>
+	<div v-else-if="refresh.isLoading.value">
 		Loading
 	</div>
 </template>

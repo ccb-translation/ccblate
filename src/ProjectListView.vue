@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { useAsyncState, useLocalStorage } from '@vueuse/core'
 import { fetchGlobalState, type ProjectMetadata } from './model.ts'
 import Form from './Form.vue'
 
 const projects = useLocalStorage<ProjectMetadata[]>('projects', [])
 
-async function refresh() {
-	projects.value = (await fetchGlobalState()).projects
-}
-
-onMounted(refresh)
+const refresh = useAsyncState(async () => {
+	projects.value = (await fetchGlobalState()).data.projects
+}, undefined)
 </script>
 
 <template>
 	<RouterLink to="/new">创建</RouterLink>
-	<Form submit-label="刷新" :submit="refresh" />
+	<Form submit-label="刷新" :effect="refresh" />
 	<table border="1">
 		<thead>
 			<tr>

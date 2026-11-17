@@ -20,10 +20,17 @@ export type GlobalState = {
 	projects: ProjectMetadata[],
 }
 
-export async function fetchGlobalState(): Promise<GlobalState> {
-	const data: Partial<GlobalState> = await (await apiGET('repository/files/ccblate.json/raw?ref=main')).json()
+export async function fetchGlobalState(): Promise<{
+	lastCommitId: string,
+	data: GlobalState,
+}> {
+	const response = await apiGET('repository/files/ccblate.json/raw?ref=main')
+	const data: Partial<GlobalState> = await response.json()
 	return {
-		projects: data.projects?.sort((a, b) => b.updated_at - a.updated_at) ?? [],
+		lastCommitId: response.headers.get('X-Gitlab-Last-Commit-Id') ?? '',
+		data: {
+			projects: data.projects?.sort((a, b) => b.updated_at - a.updated_at) ?? [],
+		},
 	}
 }
 
@@ -55,10 +62,17 @@ export type Project = {
 	pages: Page[],
 }
 
-export async function fetchProject(projectId: string): Promise<Project> {
-	const data: Partial<Project> = await (await apiGET(`repository/files/${encodeURIComponent(projectId + '/ccblate.json')}/raw?ref=main`)).json()
+export async function fetchProject(projectId: string): Promise<{
+	lastCommitId: string,
+	data: Project,
+}> {
+	const response = await apiGET(`repository/files/${encodeURIComponent(projectId + '/ccblate.json')}/raw?ref=main`)
+	const data: Partial<Project> = await response.json()
 	return {
-		annotation_categories: data.annotation_categories ?? [],
-		pages: data.pages ?? [],
+		lastCommitId: response.headers.get('X-Gitlab-Last-Commit-Id') ?? '',
+		data: {
+			annotation_categories: data.annotation_categories ?? [],
+			pages: data.pages ?? [],
+		},
 	}
 }

@@ -1,38 +1,29 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { toRef, type MaybeRefOrGetter } from 'vue'
 
 const props = defineProps<{
-	title?: string
-	submitLabel: string
-	submit: () => unknown
+	title?: string,
+	submitLabel: string,
+	effect: {
+		isLoading: MaybeRefOrGetter<boolean>,
+		error: MaybeRefOrGetter<unknown>,
+		execute: () => unknown,
+	},
 }>()
 
-const loading = ref(false)
-const lastError = ref('')
-async function submit() {
-	lastError.value = ''
-	try {
-		loading.value = true
-		await props.submit()
-	} catch (error) {
-		console.error(error)
-		lastError.value = '错误：' + error
-		return
-	} finally {
-		loading.value = false
-	}
-}
+const isLoading = toRef(props.effect.isLoading)
+const error = toRef(props.effect.error)
 </script>
 
 <template>
-	<form @submit.prevent="submit">
+	<form @submit.prevent="props.effect.execute()">
 		<h1 v-if="title">{{ title }}</h1>
-		<fieldset v-if="$slots.default" :disabled="loading">
+		<fieldset v-if="$slots.default" :disabled="isLoading">
 			<slot />
 		</fieldset>
-		<button :disabled="loading">{{ submitLabel }}</button>
-		<svg v-show="loading"><!--loading icon--></svg>
-		<output v-text="lastError" />
+		<button :disabled="isLoading">{{ submitLabel }}</button>
+		<svg v-show="isLoading"><!--loading icon--></svg>
+		<output v-if="error">错误：{{ String(error) }}</output>
 	</form>
 </template>
 

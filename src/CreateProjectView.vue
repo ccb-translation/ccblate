@@ -21,7 +21,7 @@ const create = useAsyncState(async () => {
 	if (existingIds.has(id.value)) throw '项目 ID 已被占用'
 
 	const now = Date.now()
-	data.projects.push({
+	data.projects.splice(0, 0, {
 		id: id.value,
 		title: title.value,
 		created_at: now,

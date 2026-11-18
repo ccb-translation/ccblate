@@ -1,4 +1,4 @@
-import { apiGET } from './api.ts'
+import { apiGET, apiPOST } from './api.ts'
 
 /**
  * 按某种钦定的格式序列化数据为JSON，用于保存的文件。
@@ -75,4 +75,33 @@ export async function fetchProject(projectId: string): Promise<{
 			pages: data.pages ?? [],
 		},
 	}
+}
+
+export async function updateProject(projectId: string, callback: (metadata: ProjectMetadata, data: Project) => void | Promise<void>): Promise<void> {
+	const [globalState, project] = await Promise.all([fetchGlobalState(), fetchProject(projectId)])
+	const metadata = globalState.data.projects.find(x => x.id === projectId)
+	if (!metadata) throw `数据不一致？！（在全局状态中找不到id = ${projectId}的项目）`
+	const oldMetadataJSON = jsonify(metadata)
+	const oldProjectJSON = jsonify(project.data)
+	await callback(metadata, project.data)
+	const newMetadataJSON = jsonify(metadata)
+	const newProjectJSON = jsonify(project.data)
+	if (oldMetadataJSON === newMetadataJSON && oldProjectJSON === newProjectJSON) return
+	metadata.updated_at = Date.now()
+	await apiPOST('repository/commits', {
+		branch: 'main',
+		commit_message: '.',
+		actions: [{
+			action: 'update',
+			file_path: 'ccblate.json',
+			content: jsonify(globalState.data),
+			last_commit_id: globalState.lastCommitId,
+		}, {
+			action: 'update',
+			file_path: `${projectId}/ccblate.json`,
+			content: jsonify(project.data),
+			last_commit_id: project.lastCommitId,
+		}],
+		stats: false,
+	})
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiPOST, apiPassword, apiUsername } from './api.ts'
@@ -26,15 +26,17 @@ const login = useAsyncState(async () => {
 
 const username = ref('')
 const password = ref('')
-const usernameId = useId()
-const passwordId = useId()
 </script>
 
 <template>
 	<Form title="登录" submit-label="登录" :effect="login">
-		<label :for="usernameId">项目@域</label>
-		<input v-model="username" :id="usernameId" type="text" autocomplete="username" required>
-		<label :for="passwordId">令牌</label>
-		<input v-model="password" :id="passwordId" type="password" autocomplete="current-password" required>
+		<label>
+			项目@域
+			<input v-model="username" type="text" autocomplete="username" required>
+		</label>
+		<label>
+			令牌
+			<input v-model="password" type="password" autocomplete="current-password" required>
+		</label>
 	</Form>
 </template>

@@ -40,8 +40,8 @@ h1 {
 }
 
 fieldset {
-	display: grid;
-	grid-template-columns: auto auto;
+	display: flex;
+	flex-direction: column;
 	margin: 0;
 	border: 0;
 	padding: 0;

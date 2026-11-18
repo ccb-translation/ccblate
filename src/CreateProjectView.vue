@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiPOST } from './api.ts'
@@ -51,17 +51,18 @@ const create = useAsyncState(async () => {
 	})
 	await router.push('/projects/' + encodeURIComponent(id.value))
 }, undefined, { immediate: false })
-
-const idId = useId()
-const titleId = useId()
 </script>
 
 <template>
-	<Form title="创建项目" submit-label="创建" :effect="create">
-		<label :for="titleId">标题</label>
-		<input v-model="title" :id="titleId" type="text">
-		<label :for="idId">ID</label>
-		<input v-model="id" :id="idId" type="text" pattern="^[A-Za-z0-9_\-]+$">
+	<Form title="上传文件" submit-label="创建" :effect="create">
+		<label>
+			标题
+			<input v-model="title" type="text">
+		</label>
+		<label>
+			ID
+			<input v-model="id" type="text" pattern="^[A-Za-z0-9_\-]+$">
+		</label>
 	</Form>
 </template>
 

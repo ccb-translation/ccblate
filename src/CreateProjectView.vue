@@ -30,7 +30,7 @@ const create = useAsyncState(async () => {
 	})
 	await apiPOST('repository/commits', {
 		branch: 'main',
-		commit_message: '.',
+		commit_message: '\u{1f63e}',
 		actions: [{
 			action: 'update',
 			file_path: 'ccblate.json',

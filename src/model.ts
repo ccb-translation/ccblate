@@ -54,6 +54,9 @@ export type Annotation = {
 export type Page = {
 	id: string,
 	filename: string,
+	url: string,
+	width: number,
+	height: number,
 	annotations: Annotation[],
 }
 
@@ -77,31 +80,39 @@ export async function fetchProject(projectId: string): Promise<{
 	}
 }
 
-export async function updateProject(projectId: string, callback: (metadata: ProjectMetadata, data: Project) => void | Promise<void>): Promise<void> {
+export async function updateProject(projectId: string, callback: (data: Project, metadata: ProjectMetadata) => void | Promise<void>): Promise<{
+	metadata: ProjectMetadata,
+	project: Project,
+}> {
 	const [globalState, project] = await Promise.all([fetchGlobalState(), fetchProject(projectId)])
 	const metadata = globalState.data.projects.find(x => x.id === projectId)
 	if (!metadata) throw `数据不一致？！（在全局状态中找不到id = ${projectId}的项目）`
 	const oldMetadataJSON = jsonify(metadata)
 	const oldProjectJSON = jsonify(project.data)
-	await callback(metadata, project.data)
+	await callback(project.data, metadata)
 	const newMetadataJSON = jsonify(metadata)
 	const newProjectJSON = jsonify(project.data)
-	if (oldMetadataJSON === newMetadataJSON && oldProjectJSON === newProjectJSON) return
-	metadata.updated_at = Date.now()
-	await apiPOST('repository/commits', {
-		branch: 'main',
-		commit_message: '.',
-		actions: [{
-			action: 'update',
-			file_path: 'ccblate.json',
-			content: jsonify(globalState.data),
-			last_commit_id: globalState.lastCommitId,
-		}, {
-			action: 'update',
-			file_path: `${projectId}/ccblate.json`,
-			content: jsonify(project.data),
-			last_commit_id: project.lastCommitId,
-		}],
-		stats: false,
-	})
+	if (oldMetadataJSON !== newMetadataJSON || oldProjectJSON !== newProjectJSON) {
+		metadata.updated_at = Date.now()
+		await apiPOST('repository/commits', {
+			branch: 'main',
+			commit_message: '\u{1f63e}',
+			actions: [{
+				action: 'update',
+				file_path: 'ccblate.json',
+				content: jsonify(globalState.data),
+				last_commit_id: globalState.lastCommitId,
+			}, {
+				action: 'update',
+				file_path: `${projectId}/ccblate.json`,
+				content: jsonify(project.data),
+				last_commit_id: project.lastCommitId,
+			}],
+			stats: false,
+		})
+	}
+	return {
+		metadata,
+		project: project.data,
+	}
 }

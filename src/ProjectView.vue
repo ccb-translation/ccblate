@@ -6,21 +6,21 @@ import { fetchProject, type Project } from './model.ts'
 import Form from './Form.vue'
 
 const props = defineProps<{
-	id: string,
+	projectId: string,
 }>()
 const localProject = useLocalStorage<Project | undefined>(
-	computed(() => apiUsername.value + 'project ' + props.id),
+	computed(() => apiUsername.value + 'project ' + props.projectId),
 	undefined,
 	{ serializer: StorageSerializers.object },
 )
 
 const refresh = useAsyncState(async () => {
-	const id = props.id
+	const id = props.projectId
 	const { data } = await fetchProject(id)
-	if (id === props.id) localProject.value = data
+	if (id === props.projectId) localProject.value = data
 }, undefined)
 
-watch(() => props.id, () => refresh.execute())
+watch(() => props.projectId, () => refresh.execute())
 </script>
 
 <template>
@@ -32,8 +32,19 @@ watch(() => props.id, () => refresh.execute())
 			<Form submit-label="刷新" :effect="refresh" />
 		</nav>
 		<template v-if="localProject">
-			<h1>{{ id }}</h1>
-			{{ localProject }}
+			<div>
+				<h1>{{ projectId }}</h1>
+				<RouterLink :to="`/projects/${projectId}/upload`">
+					上传
+				</RouterLink>
+				{{ localProject.pages }}
+			</div>
+			<RouterView v-slot="{ Component }">
+				<component
+					:is="Component"
+					:project-id="projectId"
+				/>
+			</RouterView>
 		</template>
 	</main>
 </template>

@@ -13,7 +13,7 @@ const login = useAsyncState(async () => {
 	try {
 		await apiPOST('repository/files/ccblate.json', {
 			branch: 'main',
-			commit_message: '.',
+			commit_message: '\u{1f63e}',
 			content: '{}',
 		})
 	} catch (error) {

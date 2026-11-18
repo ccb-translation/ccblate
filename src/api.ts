@@ -48,3 +48,28 @@ export function apiPOST(path: string, body: unknown): Promise<Response> {
 export function apiPUT(path: string, body: unknown): Promise<Response> {
 	return apiJSON('PUT', path, body)
 }
+
+export async function apiUpload(file: Blob, filename?: string): Promise<{
+	id: number,
+	url: URL,
+	markdown: string,
+}> {
+	const formData = new FormData
+	if (filename) {
+		formData.append('file', file, filename)
+	} else {
+		formData.append('file', file)
+	}
+	const { id, url, full_path } = await (await apiFetch('uploads', {
+		method: 'POST',
+		body: formData,
+	})).json()
+	if (typeof id !== 'number' || typeof url !== 'string' || typeof full_path !== 'string') {
+		throw 'uploads端点返回了错误的响应格式'
+	}
+	return {
+		id,
+		url: new URL(full_path, apiBase.value),
+		markdown: `[${id}](${url})`,
+	}
+}

@@ -54,7 +54,7 @@ const create = useAsyncState(async () => {
 </script>
 
 <template>
-	<Form title="上传文件" submit-label="创建" :effect="create">
+	<Form title="创建项目" submit-label="创建" :effect="create">
 		<label>
 			标题
 			<input v-model="title" type="text">

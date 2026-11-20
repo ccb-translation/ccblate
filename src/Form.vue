@@ -22,10 +22,14 @@ const error = toRef(props.effect.error)
 			<slot />
 		</fieldset>
 		<button :disabled="isLoading">
-			<svg v-show="isLoading"><!--loading icon--></svg>
 			{{ submitLabel }}
 		</button>
-		<output v-if="error">{{ String(error) }}</output>
+		<output>
+			<svg v-show="isLoading" class="icon" viewBox="0 0 24 24">
+				<path fill="currentColor" d="M9 6h6v1l-3 3-3-3zm1 6L6 8V2h12v6l-4 4 4 4v6H6v-6zm-2 4.5V20h8v-3.5l-4-4zm0-9 4 4 4-4V4H8zM15 19H9v-1l3-3 3 3z" />
+			</svg>
+			<span v-if="error" class="error">{{ String(error) }}</span>
+		</output>
 	</form>
 </template>
 
@@ -47,7 +51,11 @@ fieldset {
 	padding: 0;
 }
 
-output {
+button {
+	align-self: start;
+}
+
+.error {
 	color: red;
 	white-space: pre-wrap;
 }

@@ -54,7 +54,7 @@
 		display: flex;
 		height: 40px;
 		align-items: center;
-		background: #fffa;
+		background: #fffc;
 		border-radius: 8px;
 		backdrop-filter: blur(4px);
 		box-shadow:

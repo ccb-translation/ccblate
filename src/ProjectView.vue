@@ -45,6 +45,10 @@ function exportLabelPlus() {
 </script>
 
 <template>
+	<RouterLink to="/">
+		<img src="/src/favicon.svg" width="32" height="32">
+		ccblate
+	</RouterLink>
 	<Form submit-label="刷新" :effect="refresh" />
 	<template v-if="localProject">
 		<h1>{{ projectId }}</h1>

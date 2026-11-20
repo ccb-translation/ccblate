@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { StorageSerializers, useAsyncState, useLocalStorage } from '@vueuse/core'
 import { apiUsername } from './api.ts';
 import { fetchProject, type Project } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
+import { preferences } from './preferences.ts'
 
 const router = useRouter()
 const props = defineProps<{
@@ -20,6 +21,66 @@ const localPageIndex = computed(() =>
 	localProject.value ? localProject.value.pages.findIndex(x => x.id === props.pageId) : -1)
 const localPage = computed(() => localProject.value?.pages[localPageIndex.value])
 const localPageCount = computed(() => localProject.value?.pages.length ?? 0)
+
+const transform = reactive({ x: 0, y: 0, scale: 1 })
+const pointers = reactive(new Map<number, { x: number, y: number }>())
+
+function pointerGesture() {
+	const points = [...pointers.values()]
+	return {
+		x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+		y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+		distance: points.length === 2
+			? Math.hypot(points[0]!.x - points[1]!.x, points[0]!.y - points[1]!.y)
+			: 0,
+	}
+}
+
+function zoomAt(x: number, y: number, factor: number) {
+	factor = Math.min(16, Math.max(0.05, transform.scale * factor)) / transform.scale
+	transform.x -= (x - transform.x) * (factor - 1)
+	transform.y -= (y - transform.y) * (factor - 1)
+	transform.scale *= factor
+}
+
+function pointerDown(event: PointerEvent) {
+	(event.currentTarget as SVGSVGElement).setPointerCapture(event.pointerId)
+	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+}
+
+function pointerMove(event: PointerEvent) {
+	if (!pointers.has(event.pointerId)) return
+	const before = pointerGesture()
+	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+	const after = pointerGesture()
+	if (before.distance > 0 && after.distance > 0) {
+		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+		zoomAt(before.x - rect.left, before.y - rect.top, after.distance / before.distance)
+	}
+	transform.x += after.x - before.x
+	transform.y += after.y - before.y
+}
+
+function pointerUp(event: PointerEvent) {
+	pointers.delete(event.pointerId)
+}
+
+function wheel(event: WheelEvent) {
+	if (preferences.value.wheelZoom) {
+		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+		zoomAt(event.clientX - rect.left, event.clientY - rect.top,
+			Math.exp(-event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1) * preferences.value.wheelSpeed / 1000))
+	} else {
+		transform.x += -event.deltaX * preferences.value.wheelSpeed
+		transform.y += -event.deltaY * preferences.value.wheelSpeed
+		// todo transform scale with deltaZ
+	}
+}
+
+watch(() => [props.projectId, props.pageId], () => {
+	Object.assign(transform, { x: 0, y: 0, scale: 1 })
+	pointers.clear()
+})
 
 function goToPage(pageId: string) {
 	return router.replace(`/projects/${props.projectId}/${pageId}`)
@@ -45,12 +106,31 @@ watch(() => props.projectId, () => refresh.execute())
 	<div class="container">
 		<template v-if="localProject && localPage">
 			<div class="canvas">
-				<svg>
-					<image :xlink:href="localPage.url" :key="pageId"></image>
+				<svg
+					:class="{ dragging: !!pointers.size }"
+					@pointerdown.prevent="pointerDown"
+					@pointermove="pointerMove"
+					@pointerup="pointerUp"
+					@pointercancel="pointerUp"
+					@lostpointercapture="pointerUp"
+					@wheel.prevent="wheel"
+					@contextmenu.prevent
+				>
+					<g :transform="`translate(${transform.x} ${transform.y}) scale(${transform.scale})`">
+						<image
+							:key="pageId"
+							:href="localPage.url"
+							:width="localPage.width"
+							:height="localPage.height"
+							preserveAspectRatio="none"
+						/>
+					</g>
 				</svg>
 				<div class="toolbar a">
-					<RouterLink to="/" class="logo">
-						<img src="/src/favicon.svg" alt="ccblate" width="32" height="32">
+					<RouterLink :to="`/projects/${projectId}`">
+						<svg class="icon" viewBox="0 0 96 96">
+							<path d="M80 48 22 48 51 19 22 48 51 77" fill="none" stroke-width="8" stroke="black" />
+						</svg>
 					</RouterLink>
 					<AsyncEffectButton :effect="refresh">
 						<svg class="icon" viewBox="0 0 24 24">
@@ -68,7 +148,7 @@ watch(() => props.projectId, () => refresh.execute())
 					<span>
 						{{ localPageIndex + 1 }}/{{ localPageCount }}
 					</span>
-					<select :value="props.pageId" @change="event => goToPage((event.target as HTMLSelectElement).value)">
+					<select :value="props.pageId" @change="goToPage(($event.target as HTMLSelectElement).value)">
 						<option v-for="(page, i) in localProject.pages" :key="page.id" :value="page.id">{{ page.filename }}</option>
 					</select>
 					<button @click="goToPageRelative(1)">
@@ -78,6 +158,7 @@ watch(() => props.projectId, () => refresh.execute())
 					</button>
 				</div>
 				<div class="toolbar c">
+					<span>{{ (transform.scale * 100).toFixed(0) }}%</span>
 					<span>{{ localPage.width }} × {{ localPage.height }}</span>
 				</div>
 			</div>
@@ -98,11 +179,22 @@ watch(() => props.projectId, () => refresh.execute())
 .canvas {
 	position: relative;
 	flex: 1 0 0;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
 }
 
 .canvas > svg {
+	position: absolute;
 	width: 100%;
 	height: 100%;
+	touch-action: none;
+	user-select: none;
+	cursor: default;
+}
+
+.canvas > svg.dragging {
+	cursor: grabbing;
 }
 
 .toolbar {
@@ -124,10 +216,6 @@ watch(() => props.projectId, () => refresh.execute())
 .toolbar.c {
 	left: 0;
 	bottom: 0;
-}
-
-.logo {
-	padding: 4px;
 }
 
 .annotations {

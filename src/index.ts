@@ -9,6 +9,7 @@ import CreateProjectView from './CreateProjectView.vue'
 import NotFound from './NotFound.vue'
 import UploadView from './UploadView.vue'
 import ProjectView from './ProjectView.vue'
+import PreferencesView from './PreferencesView.vue'
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -23,6 +24,7 @@ const router = createRouter({
 			}
 		},
 		{ path: '/login', name: 'Login', component: LoginView },
+		{ path: '/preferences', component: PreferencesView },
 		{ path: '/new', component: CreateProjectView },
 		{ path: '/projects/:projectId', component: ProjectView, props: true },
 		{ path: '/projects/:projectId/:pageId', component: PageView, props: true },

@@ -24,28 +24,28 @@ import { preferences } from './model.ts'
 		<input v-model="preferences.wheelZoom" type="radio" :value="false">
 		滚动
 	</label>
-	<div class="row">
-		<label>
-			滚轮速度
-			<input
-				v-model.number="preferences.wheelSpeed"
-				type="range"
-				min="-10"
-				max="10"
-				step="any"
-			>
-			<input
-				v-model="preferences.wheelSpeed"
-				type="number"
-				min="-10"
-				max="10"
-				step="any"
-			>
-		</label>
-		<button type="button" @click="preferences.wheelSpeed = -preferences.wheelSpeed">
-			反转滚轮方向
-		</button>
-	</div>
+	<div>Ctrl+滚轮以使用另一功能</div>
+	<br>
+	<label>
+		滚轮速度
+		<input
+			v-model.number="preferences.wheelSpeed"
+			type="range"
+			min="-10"
+			max="10"
+			step="any"
+		>
+		<input
+			v-model="preferences.wheelSpeed"
+			type="number"
+			min="-10"
+			max="10"
+			step="any"
+		>
+	</label>
+	<button type="button" @click="preferences.wheelSpeed = -preferences.wheelSpeed">
+		反转滚轮方向
+	</button>
 	<h2>导出</h2>
 	<h3>LabelPlus.txt</h3>
 	<label>

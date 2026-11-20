@@ -63,7 +63,7 @@ function pointerUp(event: PointerEvent) {
 }
 
 function wheel(event: WheelEvent) {
-	if (preferences.value.wheelZoom) {
+	if (preferences.value.wheelZoom !== event.ctrlKey) {
 		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
 		zoomAt(event.clientX - rect.left, event.clientY - rect.top,
 			Math.exp(-event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1) * preferences.value.wheelSpeed / 1000))

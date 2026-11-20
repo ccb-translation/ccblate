@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useAsyncState, useLocalStorage } from '@vueuse/core'
-import { apiUsername } from './api.ts'
-import { fetchGlobalState, type ProjectMetadata } from './model.ts'
+import { useAsyncState } from '@vueuse/core'
+import { fetchGlobalState, localGlobalState } from './model.ts'
 import Form from './Form.vue'
 
-const projects = useLocalStorage<ProjectMetadata[]>(computed(() => apiUsername.value + ' projects'), [])
-
 const refresh = useAsyncState(async () => {
-	projects.value = (await fetchGlobalState()).data.projects
+	localGlobalState.value = (await fetchGlobalState()).data
 }, undefined)
 </script>
 
@@ -39,7 +35,7 @@ const refresh = useAsyncState(async () => {
 			</tr>
 		</thead>
 		<tbody>
-			<tr v-for="row in projects" :key="row.id">
+			<tr v-for="row in localGlobalState.projects" :key="row.id">
 				<td>
 					<RouterLink :to="'/projects/' + encodeURIComponent(row.id)">
 						<template v-if="row.title">{{ row.title }}</template>

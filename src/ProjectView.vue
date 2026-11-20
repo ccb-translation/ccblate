@@ -9,7 +9,7 @@ const props = defineProps<{
 	projectId: string,
 }>()
 const localProject = useLocalStorage<Project | undefined>(
-	computed(() => apiUsername.value + 'project ' + props.projectId),
+	computed(() => `ccblate ${apiUsername.value} project ${props.projectId}`),
 	undefined,
 	{ serializer: StorageSerializers.object },
 )

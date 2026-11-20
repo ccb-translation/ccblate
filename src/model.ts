@@ -1,4 +1,6 @@
-import { apiGET, apiPOST } from './api.ts'
+import { computed, type Ref } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
+import { apiGET, apiPOST, apiUsername } from './api.ts'
 
 /**
  * 按某种钦定的格式序列化数据为JSON，用于保存的文件。
@@ -33,6 +35,10 @@ export async function fetchGlobalState(): Promise<{
 		},
 	}
 }
+
+export const localGlobalState = useLocalStorage<GlobalState>(computed(() => `ccblate ${apiUsername.value} globalState`), {
+	projects: [],
+}, { mergeDefaults: true })
 
 export type AnnotationCategory = {
 	id: string,
@@ -116,3 +122,10 @@ export async function updateProject(projectId: string, callback: (data: Project,
 		project: project.data,
 	}
 }
+
+export const preferences = useLocalStorage('ccblate preferences', {
+	author: '',
+	wheelZoom: true,
+	wheelSpeed: 1,
+	labelPlusPrecision: 2,
+}, { mergeDefaults: true })

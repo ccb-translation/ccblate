@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { preferences } from './preferences.ts'
+import { preferences } from './model.ts'
 </script>
 
 <template>

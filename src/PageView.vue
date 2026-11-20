@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
-import { StorageSerializers, useAsyncState, useLocalStorage } from '@vueuse/core'
-import { apiUsername } from './api.ts';
-import { fetchProject, localGlobalState, preferences, type Project } from './model.ts'
+import { useAsyncState } from '@vueuse/core'
+import { fetchProject, preferences, useLocalProject } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
 
 const router = useRouter()
@@ -11,21 +10,13 @@ const props = defineProps<{
 	projectId: string,
 	pageId: string,
 }>()
-const localProject = useLocalStorage<Project | undefined>(
-	computed(() => `ccblate ${apiUsername.value} project ${props.projectId}`),
-	undefined,
-	{ serializer: StorageSerializers.object },
-)
-const localProjectMetadata = computed(() =>
-	localGlobalState.value.projects.find(x => x.id === props.projectId))
+const { data: localProject, metadata: localProjectMetadata } = useLocalProject(() => props.projectId)
 const localPageIndex = computed(() =>
 	localProject.value ? localProject.value.pages.findIndex(x => x.id === props.pageId) : -1)
 const localPage = computed(() => localProject.value?.pages[localPageIndex.value])
 const localPageCount = computed(() => localProject.value?.pages.length ?? 0)
-const documentTitle = computed(() =>
-	`${localProjectMetadata.value?.title} / ${localPage.value?.filename} · ccblate`)
 watchEffect(() => {
-	document.title = documentTitle.value
+	document.title = `${localProjectMetadata.value?.title} / ${localPage.value?.filename} · ccblate`
 })
 
 const transform = reactive({ x: 0, y: 0, scale: 1 })

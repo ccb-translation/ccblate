@@ -1,18 +1,16 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
-import { StorageSerializers, useAsyncState, useLocalStorage } from '@vueuse/core'
-import { apiUsername } from './api.ts';
-import { fetchProject, type Project } from './model.ts'
+import { computed, watch, watchEffect } from 'vue'
+import { useAsyncState } from '@vueuse/core'
+import { fetchProject, useLocalProject } from './model.ts'
 import Form from './Form.vue'
 
 const props = defineProps<{
 	projectId: string,
 }>()
-const localProject = useLocalStorage<Project | undefined>(
-	computed(() => `ccblate ${apiUsername.value} project ${props.projectId}`),
-	undefined,
-	{ serializer: StorageSerializers.object },
-)
+const { data: localProject, metadata: localProjectMetadata } = useLocalProject(() => props.projectId)
+watchEffect(() => {
+	document.title = `${localProjectMetadata.value?.title} · ccblate`
+})
 
 const annotationCount = computed(() =>
 	localProject.value?.pages.reduce((s, x) => s + x.annotations.length, 0))

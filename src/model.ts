@@ -1,5 +1,5 @@
-import { computed, type Ref } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { computed, toValue, type MaybeRefOrGetter, type Ref } from 'vue'
+import { StorageSerializers, useLocalStorage } from '@vueuse/core'
 import { apiGET, apiPOST, apiUsername } from './api.ts'
 
 /**
@@ -83,6 +83,21 @@ export async function fetchProject(projectId: string): Promise<{
 			annotation_categories: data.annotation_categories ?? [],
 			pages: data.pages ?? [],
 		},
+	}
+}
+
+export function useLocalProject(projectId: MaybeRefOrGetter<string>): {
+	data: Ref<Project | undefined>,
+	metadata: Ref<ProjectMetadata | undefined>,
+} {
+	return {
+		data: useLocalStorage<Project | undefined>(
+			computed(() => `ccblate ${apiUsername.value} project ${toValue(projectId)}`),
+			undefined,
+			{ serializer: StorageSerializers.object },
+		),
+		metadata: computed(() =>
+			localGlobalState.value.projects.find(x => x.id === toValue(projectId))),
 	}
 }
 

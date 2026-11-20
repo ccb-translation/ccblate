@@ -17,20 +17,27 @@ const router = createRouter({
 		{
 			path: '/',
 			component: ProjectListView,
+			meta: { title: '项目列表' },
 			beforeEnter: () => {
 				if (!apiUsername.value) {
 					return { name: 'Login' }
 				}
 			}
 		},
-		{ path: '/login', name: 'Login', component: LoginView },
-		{ path: '/preferences', component: PreferencesView },
-		{ path: '/new', component: CreateProjectView },
+		{ path: '/login', name: 'Login', component: LoginView, meta: { title: '登录' } },
+		{ path: '/preferences', component: PreferencesView, meta: { title: '偏好设置' } },
+		{ path: '/new', component: CreateProjectView, meta: { title: '创建项目' } },
 		{ path: '/projects/:projectId', component: ProjectView, props: true },
 		{ path: '/projects/:projectId/:pageId', component: PageView, props: true },
-		{ path: '/projects/:projectId/upload', component: UploadView, props: true },
-		{ path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
+		{ path: '/projects/:projectId/upload', component: UploadView, props: true, meta: { title: '添加页面' } },
+		{ path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound, meta: { title: '¿404?' } },
 	],
+})
+
+router.afterEach(to => {
+	if (typeof to.meta.title === 'string') {
+		document.title = `${to.meta.title} · ccblate`
+	}
 })
 
 const app = createApp(App)

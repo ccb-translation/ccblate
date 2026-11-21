@@ -54,6 +54,7 @@
 		display: flex;
 		height: 40px;
 		align-items: center;
+		overflow: hidden;
 		background: #fffc;
 		border-radius: 8px;
 		backdrop-filter: blur(4px);
@@ -75,8 +76,14 @@
 		color: gray;
 	}
 
+	.toolbar > :is(a, button, select):not(:disabled):hover {
+		background: #aaaa;
+	}
+
 	.toolbar > :is(a, button, select):not(:disabled):active {
-		box-shadow: inset 0 4px 24px #0008;
+		box-shadow:
+			inset 0 4px 24px -4px #0008,
+			inset 0 16px 32px -16px #0004;
 	}
 }
 </style>

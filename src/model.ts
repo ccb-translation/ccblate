@@ -53,8 +53,9 @@ export type Annotation = {
 	category_id: string,
 	revisions: {
 		author: string,
+		reviewers: string[],
 		text: string,
-	}[][],
+	}[],
 }
 
 export type Page = {

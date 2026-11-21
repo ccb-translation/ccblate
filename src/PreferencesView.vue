@@ -14,6 +14,22 @@ import { preferences } from './model.ts'
 		作者名
 		<input v-model="preferences.author" type="text" autocomplete="nickname">
 	</label>
+	<h2>同步</h2>
+	<label>
+		<input v-model="preferences.autoSync" type="checkbox">
+		自动同步
+	</label>
+	<label>
+		同步间隔
+		<input
+			v-model="preferences.autoSyncInterval"
+			type="number"
+			min="1"
+			max="35791"
+			step="1"
+		>
+		分钟
+	</label>
 	<h2>界面</h2>
 	滚轮用于
 	<label>

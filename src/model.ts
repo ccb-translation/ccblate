@@ -144,4 +144,6 @@ export const preferences = useLocalStorage('ccblate preferences', {
 	wheelZoom: true,
 	wheelSpeed: 1,
 	labelPlusPrecision: 2,
+	autoSync: true,
+	autoSyncInterval: 5,
 }, { mergeDefaults: true })

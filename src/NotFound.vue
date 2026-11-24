@@ -6,7 +6,8 @@ const route = useRoute()
 
 <template>
 	<h1>¿?</h1>
-	<pre>{{ route.params.pathMatch }}</pre>
+	<pre><code>{{ route.params.pathMatch }}</code></pre>
+	<RouterLink to="/">← ⌂</RouterLink>
 </template>
 
 <style scoped>

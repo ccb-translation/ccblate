@@ -22,10 +22,19 @@
 
 	:root {
 		line-height: 1.25;
+		overflow-wrap: anywhere;
+		text-autospace: normal;
 	}
 
 	table:not([border]) {
 		border-spacing: 0;
+	}
+
+	pre {
+		margin: 0;
+		font: inherit;
+		white-space: pre-wrap;
+		text-autospace: inherit;
 	}
 
 	img,
@@ -50,10 +59,14 @@
 		vertical-align: -.2em;
 	}
 
+	.error {
+		color: red;
+		white-space: pre-wrap;
+	}
+
 	.toolbar {
 		display: flex;
 		height: 40px;
-		align-items: center;
 		overflow: hidden;
 		background: #fffc;
 		border-radius: 8px;
@@ -68,22 +81,33 @@
 	.toolbar > * {
 		margin: 0;
 		border: 0;
-		padding: 12px;
+		padding: 0 12px;
 		background: none;
+		align-content: center;
 	}
 
 	.toolbar :disabled {
 		color: gray;
 	}
 
-	.toolbar > :is(a, button, select):not(:disabled):hover {
+	.toolbar a {
+		color: inherit;
+	}
+
+	.toolbar > :is(a, button, select):not(:disabled, .active):hover {
 		background: #aaaa;
 	}
 
-	.toolbar > :is(a, button, select):not(:disabled):active {
+	.toolbar > :is(a, button, select):not(:disabled, .active):active {
 		box-shadow:
 			inset 0 4px 24px -4px #0008,
 			inset 0 16px 32px -16px #0004;
+	}
+
+	.toolbar > .active {
+		box-shadow:
+			inset 0 -4px,
+			inset 0 -10px 6px -8px;
 	}
 }
 </style>

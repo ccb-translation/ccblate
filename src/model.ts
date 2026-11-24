@@ -1,6 +1,9 @@
-import { computed, toValue, type MaybeRefOrGetter, type Ref } from 'vue'
-import { StorageSerializers, useLocalStorage } from '@vueuse/core'
+import { computed, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue'
+import { StorageSerializers, useLocalStorage, useSessionStorage } from '@vueuse/core'
+import { nanoid } from 'nanoid'
+import { klona } from 'klona/json'
 import { apiGET, apiPOST, apiUsername } from './api.ts'
+import { useAsyncEffect } from './composables.ts'
 
 /**
  * 按某种钦定的格式序列化数据为JSON，用于保存的文件。
@@ -46,16 +49,19 @@ export type AnnotationCategory = {
 	color: string,
 }
 
+export type AnnotationRevision = {
+	id: string,
+	author: string,
+	reviewers: string[],
+	text: string,
+}
+
 export type Annotation = {
 	id: string,
 	x: number,
 	y: number,
 	category_id: string,
-	revisions: {
-		author: string,
-		reviewers: string[],
-		text: string,
-	}[],
+	revisions: AnnotationRevision[],
 }
 
 export type Page = {
@@ -84,21 +90,6 @@ export async function fetchProject(projectId: string): Promise<{
 			annotation_categories: data.annotation_categories ?? [],
 			pages: data.pages ?? [],
 		},
-	}
-}
-
-export function useLocalProject(projectId: MaybeRefOrGetter<string>): {
-	data: Ref<Project | undefined>,
-	metadata: Ref<ProjectMetadata | undefined>,
-} {
-	return {
-		data: useLocalStorage<Project | undefined>(
-			computed(() => `ccblate ${apiUsername.value} project ${toValue(projectId)}`),
-			undefined,
-			{ serializer: StorageSerializers.object },
-		),
-		metadata: computed(() =>
-			localGlobalState.value.projects.find(x => x.id === toValue(projectId))),
 	}
 }
 
@@ -136,6 +127,172 @@ export async function updateProject(projectId: string, callback: (data: Project,
 	return {
 		metadata,
 		project: project.data,
+	}
+}
+
+export type Operation =
+	| { type: 'createAnnotation', pageId: string, annotation: Annotation }
+	| { type: 'updateAnnotationText', pageId: string, annotationId: string, text: string }
+	| {
+		type: 'setAnnotationReviewed',
+		pageId: string,
+		targets: {
+			annotationId: string,
+			revisionId: string,
+			text: string,
+		}[],
+		reviewed: boolean,
+	}
+	| { type: 'createAnnotationCategory', category: AnnotationCategory }
+	| { type: 'updateAnnotationCategory', category: Partial<AnnotationCategory> }
+	| { type: 'deleteAnnotationCategory', categoryId: string }
+
+function applyOperation(project: Project, operation: Operation): void {
+	switch (operation.type) {
+		case 'createAnnotation': {
+			const page = project.pages.find(x => x.id === operation.pageId)
+			const annotation = page?.annotations.find(x => x.id === operation.annotation.id)
+			if (page && !annotation) page.annotations.push(klona(operation.annotation))
+			break
+		}
+		case 'updateAnnotationText': {
+			const annotation = project.pages.find(x => x.id === operation.pageId)
+				?.annotations.find(x => x.id === operation.annotationId)
+			if (annotation) {
+				const latest = annotation.revisions.at(-1)
+				if (latest?.author === preferences.value.author && !latest.reviewers.length) {
+					latest.text = operation.text
+				} else {
+					annotation.revisions.push({
+						id: nanoid(8),
+						author: preferences.value.author,
+						reviewers: [],
+						text: operation.text,
+					})
+				}
+			}
+			break
+		}
+		case 'setAnnotationReviewed':
+			const page = project.pages.find(x => x.id === operation.pageId)
+			if (page) for (const target of operation.targets) {
+				const revision = page.annotations.find(x => x.id === target.annotationId)?.revisions
+					?.find(x => x.id === target.revisionId && x.text === target.text)
+				if (revision) {
+					const authorIndex = revision.reviewers.indexOf(preferences.value.author)
+					if (operation.reviewed) {
+						if (authorIndex < 0) revision.reviewers.push(preferences.value.author)
+					} else {
+						if (authorIndex >= 0) revision.reviewers.splice(authorIndex, 1)
+					}
+				}
+			}
+			break
+		case 'createAnnotationCategory': {
+			const category = project.annotation_categories.find(x => x.id === operation.category.id)
+			if (!category) project.annotation_categories.push(operation.category)
+			break
+		}
+		case 'updateAnnotationCategory': {
+			const category = project.annotation_categories.find(x => x.id === operation.category.id)
+			if (category) Object.assign(category, operation.category)
+			break
+		}
+		case 'deleteAnnotationCategory':
+			project.annotation_categories = project.annotation_categories.filter(x => x.id !== operation.categoryId)
+			break
+	}
+}
+
+export function applyOperations(project: Project, operations: readonly Operation[]): Project {
+	project = klona(project)
+	for (const operation of operations) applyOperation(project, operation)
+	return project
+}
+
+export function useLocalProject(projectId: MaybeRefOrGetter<string>): {
+	data: Ref<Project | undefined>,
+	metadata: Ref<ProjectMetadata | undefined>,
+	pendingOperations: Ref<Operation[]>,
+	redoStack: Ref<Operation[]>,
+} {
+	const key = computed(() => `ccblate ${apiUsername.value} project ${toValue(projectId)}`)
+	const projectIndex = computed(() => localGlobalState.value.projects.findIndex(x => x.id === toValue(projectId)))
+	return {
+		data: useLocalStorage<Project | undefined>(
+			key,
+			undefined,
+			{ serializer: StorageSerializers.object, writeDefaults: false },
+		),
+		metadata: computed({
+			get: () => localGlobalState.value.projects[projectIndex.value],
+			set: newValue => {
+				if (!newValue) return
+				if (projectIndex.value < 0) {
+					localGlobalState.value.projects.splice(0, 0, newValue)
+				} else {
+					localGlobalState.value.projects[projectIndex.value] = newValue
+				}
+			},
+		}),
+		pendingOperations: useLocalStorage<Operation[]>(
+			computed(() => key.value + ' operations'),
+			[],
+			{ writeDefaults: false },
+		),
+		redoStack: useSessionStorage<Operation[]>(
+			computed(() => key.value + ' redo stack'),
+			[],
+		),
+	}
+}
+
+export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
+	const {
+		data: localProject,
+		metadata: localMetadata,
+		pendingOperations,
+		redoStack,
+	} = useLocalProject(projectId)
+	const optimisticProject = computed(() => {
+		if (!localProject.value) return undefined
+		const project: Project = klona(localProject.value)
+		for (const operation of pendingOperations.value) {
+			applyOperation(project, operation)
+		}
+		return project
+	})
+	const operationCountInFlight = ref(0)
+	const canUndo = computed(() => pendingOperations.value.length > operationCountInFlight.value)
+	const canRedo = computed(() => !!redoStack.value.length)
+	return {
+		data: optimisticProject,
+		metadata: localMetadata,
+		pendingOperationCount: computed(() => pendingOperations.value.length),
+		addOperation(operation: Operation) {
+			pendingOperations.value.push(operation)
+			redoStack.value = []
+		},
+		canUndo,
+		undo() {
+			if (!canUndo.value) return
+			redoStack.value.push(pendingOperations.value.pop()!)
+		},
+		canRedo,
+		redo() {
+			if (!canRedo.value) return
+			pendingOperations.value.push(redoStack.value.pop()!)
+		},
+		sync: useAsyncEffect(async () => {
+			const n = operationCountInFlight.value = pendingOperations.value.length
+			const result = await updateProject(toValue(projectId), project => {
+				for (let i = 0; i < n; i++) applyOperation(project, pendingOperations.value[i]!)
+			})
+			localProject.value = result.project
+			localMetadata.value = result.metadata
+			pendingOperations.value.splice(0, n)
+			operationCountInFlight.value = 0
+		}),
 	}
 }
 

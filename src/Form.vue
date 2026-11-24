@@ -54,9 +54,4 @@ fieldset {
 button {
 	align-self: start;
 }
-
-.error {
-	color: red;
-	white-space: pre-wrap;
-}
 </style>

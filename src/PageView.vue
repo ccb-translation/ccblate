@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, reactive, watch, watchEffect } from 'vue'
+import { computed, nextTick, reactive, ref, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAsyncState } from '@vueuse/core'
-import { fetchProject, preferences, useLocalProject } from './model.ts'
+import { useIntervalFn } from '@vueuse/core'
+import { nanoid } from 'nanoid'
+import { preferences, useLocalOperations, type Annotation } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
 
 const router = useRouter()
@@ -10,17 +11,54 @@ const props = defineProps<{
 	projectId: string,
 	pageId: string,
 }>()
-const { data: localProject, metadata: localProjectMetadata } = useLocalProject(() => props.projectId)
-const localPageIndex = computed(() =>
-	localProject.value ? localProject.value.pages.findIndex(x => x.id === props.pageId) : -1)
-const localPage = computed(() => localProject.value?.pages[localPageIndex.value])
-const localPageCount = computed(() => localProject.value?.pages.length ?? 0)
-watchEffect(() => {
-	document.title = `${localProjectMetadata.value?.title} / ${localPage.value?.filename} · ccblate`
+const {
+	data: project,
+	metadata,
+	pendingOperationCount,
+	addOperation,
+	canUndo,
+	undo,
+	canRedo,
+	redo,
+	sync,
+} = useLocalOperations(() => props.projectId)
+const pageIndex = computed(() => project.value?.pages.findIndex(x => x.id === props.pageId) ?? -1)
+const page = computed(() => project.value?.pages[pageIndex.value])
+const annotationCategories = computed(() => project.value?.annotation_categories ?? [])
+const categoryColorMap = computed(() => new Map(annotationCategories.value.map(x => [x.id, x.color])))
+const activeCategoryId = ref('')
+const selectedAnnotationId = ref('')
+const expandedAnnotations = reactive(new Set<string>)
+const textareas = new Map<string, HTMLTextAreaElement>()
+const categoriesVisible = ref(false)
+const allExpanded = computed(() => !!page.value?.annotations.length
+	&& page.value.annotations.every(x => expandedAnnotations.has(x.id)))
+const reviewedRatio = computed(() => {
+	if (!page.value) return NaN
+	let s = 0, n = 0
+	for (const x of page.value.annotations) {
+		const revision = x.revisions.at(-1)
+		if (!revision) continue
+		if (revision.author === preferences.value.author) continue
+		n++
+		s += +revision.reviewers.includes(preferences.value.author)
+	}
+	return s / n
 })
+watchEffect(() => {
+	document.title = `${metadata.value?.title} / ${page.value?.filename} · ccblate`
+})
+async function selectAnnotation(id: string) {
+	selectedAnnotationId.value = id
+	await nextTick()
+	if (selectedAnnotationId.value !== id) return
+	textareas.get(id)?.focus({ preventScroll: true })
+	textareas.get(id)?.scrollIntoView({ block: 'nearest' })
+}
 
 const transform = reactive({ x: 0, y: 0, scale: 1 })
-const pointers = reactive(new Map<number, { x: number, y: number }>())
+const pointers = reactive(new Map<number, { x: number, y: number }>)
+let startOfClick: { pointerId: number, x: number, y: number } | undefined
 
 function pointerGesture() {
 	const points = [...pointers.values()]
@@ -42,11 +80,15 @@ function zoomAt(x: number, y: number, factor: number) {
 
 function pointerDown(event: PointerEvent) {
 	(event.currentTarget as SVGSVGElement).setPointerCapture(event.pointerId)
+	startOfClick = !pointers.size
+		? { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+		: undefined
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 }
 
 function pointerMove(event: PointerEvent) {
 	if (!pointers.has(event.pointerId)) return
+	if (startOfClick?.pointerId === event.pointerId && Math.hypot(event.clientX - startOfClick.x, event.clientY - startOfClick.y) > 4) startOfClick = undefined
 	const before = pointerGesture()
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 	const after = pointerGesture()
@@ -59,10 +101,28 @@ function pointerMove(event: PointerEvent) {
 }
 
 function pointerUp(event: PointerEvent) {
+	if (event.type === 'pointerup' && startOfClick?.pointerId === event.pointerId && page.value && activeCategoryId.value) {
+		const id = nanoid(8)
+		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+		addOperation({
+			type: 'createAnnotation',
+			pageId: props.pageId,
+			annotation: {
+				id,
+				x: Math.min(Math.max((event.clientX - rect.left - transform.x) / transform.scale / page.value.width, 0), 1),
+				y: Math.min(Math.max((event.clientY - rect.top - transform.y) / transform.scale / page.value.height, 0), 1),
+				category_id: activeCategoryId.value,
+				revisions: [],
+			},
+		})
+		selectAnnotation(id)
+	}
+	startOfClick = undefined
 	pointers.delete(event.pointerId)
 }
 
 function wheel(event: WheelEvent) {
+	startOfClick = undefined
 	if (preferences.value.wheelZoom !== event.ctrlKey) {
 		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
 		zoomAt(event.clientX - rect.left, event.clientY - rect.top,
@@ -77,6 +137,10 @@ function wheel(event: WheelEvent) {
 watch(() => [props.projectId, props.pageId], () => {
 	Object.assign(transform, { x: 0, y: 0, scale: 1 })
 	pointers.clear()
+	startOfClick = undefined
+	selectedAnnotationId.value = ''
+	expandedAnnotations.clear()
+	categoriesVisible.value = false
 })
 
 function goToPage(pageId: string) {
@@ -84,27 +148,49 @@ function goToPage(pageId: string) {
 }
 
 function goToPageRelative(offset: number) {
-	if (!localProject.value) return
-	const n = localPageCount.value
-	const i = ((localPageIndex.value + offset) % n + n) % n
-	return goToPage(localProject.value.pages[i]!.id)
+	if (!project.value?.pages.length) return
+	return goToPage(project.value.pages[((pageIndex.value + offset) % project.value.pages.length + project.value.pages.length) % project.value.pages.length]!.id)
 }
 
-const refresh = useAsyncState(async () => {
-	const id = props.projectId
-	const { data } = await fetchProject(id)
-	if (id === props.projectId) localProject.value = data
-}, undefined)
+function updateAnnotationText(annotation: Annotation, text: string) {
+	if (annotation.revisions.at(-1)?.text === text) return
+	addOperation({
+		type: 'updateAnnotationText',
+		pageId: props.pageId,
+		annotationId: annotation.id,
+		text,
+	})
+}
 
-watch(() => props.projectId, () => refresh.execute())
+function setAnnotationReviewed(annotations: Annotation[], reviewed: boolean) {
+	const targets = annotations.filter(x => x.revisions.length
+		&& x.revisions.at(-1)!.author !== preferences.value.author
+		&& x.revisions.at(-1)!.reviewers.includes(preferences.value.author) !== reviewed)
+		.map(x => ({
+			annotationId: x.id,
+			revisionId: x.revisions.at(-1)!.id,
+			text: x.revisions.at(-1)!.text,
+		}))
+	if (targets.length) addOperation({ type: 'setAnnotationReviewed', pageId: props.pageId, reviewed, targets })
+}
+
+watch(() => props.projectId, () => sync.execute())
+{
+	const { pause, resume } = useIntervalFn(() => {
+		sync.execute()
+	}, () => preferences.value.autoSyncInterval * 60000, { immediate: false })
+	watchEffect(() => preferences.value.autoSync ? resume() : pause())
+}
 </script>
 
 <template>
 	<div class="container">
-		<template v-if="localProject && localPage">
+		<template v-if="project && page">
 			<div class="canvas">
 				<svg
-					:class="{ dragging: !!pointers.size }"
+					:style="{
+						cursor: pointers.size ? 'grabbing' : activeCategoryId ? 'crosshair' : 'default',
+					}"
 					@pointerdown.prevent="pointerDown"
 					@pointermove="pointerMove"
 					@pointerup="pointerUp"
@@ -113,56 +199,217 @@ watch(() => props.projectId, () => refresh.execute())
 					@wheel.prevent="wheel"
 					@contextmenu.prevent
 				>
+					<defs>
+						<pattern id="missing-texture" width="32" height="32" patternUnits="userSpaceOnUse">
+							<rect width="32" height="32" fill="black" />
+							<path d="m0 0h16v32h16v-16h-32" fill="magenta" />
+						</pattern>
+					</defs>
 					<g :transform="`translate(${transform.x} ${transform.y}) scale(${transform.scale})`">
 						<image
 							:key="pageId"
-							:href="localPage.url"
-							:width="localPage.width"
-							:height="localPage.height"
+							:href="page.url"
+							:width="page.width"
+							:height="page.height"
 							preserveAspectRatio="none"
 						/>
+						<g
+							v-for="(annotation, i) in page.annotations"
+							:key="annotation.id"
+							class="marker"
+							:class="{ selected: selectedAnnotationId === annotation.id }"
+							:transform="`translate(${annotation.x * page.width} ${annotation.y * page.height}) scale(${1 / transform.scale})`"
+							@pointerdown="selectAnnotation(annotation.id)"
+							:fill="categoryColorMap.get(annotation.category_id) ?? 'url(#missing-texture)'"
+						>
+							<circle cy="-25" r="15" />
+							<text y="-25">{{ i + 1 }}</text>
+							<path d="m5-5-5 5-5-5" />
+						</g>
 					</g>
 				</svg>
 				<div class="toolbar a">
-					<RouterLink :to="`/projects/${projectId}`">
+					<RouterLink :to="`/projects/${projectId}`" title="返回项目">
 						<svg class="icon" viewBox="0 0 96 96">
-							<path d="M80 48 22 48 51 19 22 48 51 77" fill="none" stroke-width="8" stroke="black" />
+							<path d="M80 48 22 48 51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
 						</svg>
 					</RouterLink>
-					<AsyncEffectButton :effect="refresh">
+					<AsyncEffectButton
+						:effect="sync"
+						:title="`立即同步${pendingOperationCount ? `\n${pendingOperationCount} 次操作待同步` : ''}`"
+					>
 						<svg class="icon" viewBox="0 0 24 24">
-							<path fill="currentColor" d="M12 18a6 6 90 0 0 6-6c0-1-.25-1.97-.7-2.8l1.46-1.46A7.93 7.93 0 0 1 20 12a8 8 90 0 1-8 8v3l-4-4 4-4m0-11V1l4 4-4 4V6a6 6 90 0 0-6 6c0 1 .25 1.97.7 2.8l-1.46 1.46A7.93 7.93 0 0 1 4 12a8 8 90 0 1 8-8"/>
+							<path fill="currentColor" :d="pendingOperationCount
+								? 'm12 18a6 6 90 005.3-8.8l1.46-1.46A8 8 90 0112 20v3l-4-4 4-4m0-14 4 4-4 4v-3a6 6 90 00-5.3 8.8l-1.46 1.46A8 8 90 0112 4'
+								: 'M17.65 6.35A8 8 0 1019.73 14H17.65a6 6 0 11-1.43-6.22L13 11h7V4'" />
 						</svg>
 					</AsyncEffectButton>
-					<span>最后更新</span>
-				</div>
-				<div class="toolbar b">
-					<button @click="goToPageRelative(-1)">
-						<svg class="icon" viewBox="0 0 16 16">
-							<path fill="currentColor" d="m5 8 5-5v10"/>
+					<button title="撤销" :disabled="!canUndo" @click="undo">
+						<svg class="icon" viewBox="0 0 24 24">
+							<path fill="currentColor"
+								d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z" />
 						</svg>
 					</button>
-					<span>
-						{{ localPageIndex + 1 }}/{{ localPageCount }}
-					</span>
-					<select :value="props.pageId" @change="goToPage(($event.target as HTMLSelectElement).value)">
-						<option v-for="(page, i) in localProject.pages" :key="page.id" :value="page.id">{{ page.filename }}</option>
-					</select>
-					<button @click="goToPageRelative(1)">
+					<button title="重做" :disabled="!canRedo" @click="redo">
+						<svg class="icon" viewBox="0 0 24 24">
+							<path fill="currentColor"
+								d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z" />
+						</svg>
+					</button>
+				</div>
+				<div class="toolbar b">
+					<button title="上一页" @click="goToPageRelative(-1)">
 						<svg class="icon" viewBox="0 0 16 16">
-							<path fill="currentColor" d="m11 8-5-5v10"/>
+							<path fill="currentColor" d="m5 8 5-5v10" />
+						</svg>
+					</button>
+					<span>{{ pageIndex + 1 }}/{{ project.pages.length }}</span>
+					<select :value="props.pageId" @change="goToPage(($event.target as HTMLSelectElement).value)">
+						<option v-for="item in project.pages" :key="item.id" :value="item.id">{{ item.filename }}</option>
+					</select>
+					<button title="下一页" @click="goToPageRelative(1)">
+						<svg class="icon" viewBox="0 0 16 16">
+							<path fill="currentColor" d="m11 8-5-5v10" />
 						</svg>
 					</button>
 				</div>
 				<div class="toolbar c">
-					<span>{{ (transform.scale * 100).toFixed(0) }}%</span>
-					<span>{{ localPage.width }} × {{ localPage.height }}</span>
+					<button
+						title="选择工具"
+						:class="{ active: !activeCategoryId }"
+						@click="activeCategoryId = ''"
+					>
+						<svg class="icon" viewBox="16 16 160 160">
+							<path d="m56 144v-120l92 77-35 7 21 47-28 13-22-46" fill="currentColor" />
+						</svg>
+					</button>
+					<button
+						v-for="{ id, name, color } in annotationCategories"
+						:key="id"
+						:style="{ color }"
+						:class="{ active: id === activeCategoryId }"
+						@click="activeCategoryId = id"
+					>
+						{{ name }}
+					</button>
+					<button title="编辑分组" @click="categoriesVisible = !categoriesVisible">
+						<svg class="icon" viewBox="0 0 6 6">
+							<path d="m3 1.5v5" stroke="currentColor" stroke-linecap="round" stroke-dasharray=".01 2" />
+						</svg>
+					</button>
 				</div>
+				<div class="toolbar d">
+					<span>{{ page.width }} × {{ page.height }}</span>
+					<span>{{ (transform.scale * 100).toFixed(0) }}%</span>
+				</div>
+				<dialog class="categories" :open="categoriesVisible">
+					<div v-for="category in annotationCategories" :key="category.id">
+						<input
+							type="color"
+							:value="category.color"
+							@change="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, color: ($event.target as HTMLInputElement).value } })"
+						>
+						<input
+							type="text"
+							:value="category.name"
+							@change="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, name: ($event.target as HTMLInputElement).value } })"
+						>
+						<button
+							@click="project.pages.some(item => item.annotations.some(x => x.category_id === category.id)) ? $event.view!.alert('请先处理掉该分组下的标签！') : addOperation({ type: 'deleteAnnotationCategory', categoryId: category.id })"
+						>删除</button>
+					</div>
+					<button
+						@click="addOperation({ type: 'createAnnotationCategory', category: { id: nanoid(8), name: '', color: '#114514' } })">添加</button>
+				</dialog>
 			</div>
 			<div class="annotations">
-				{{ localProject.pages }}
+				<div
+					class="annotation-header"
+					:class="{
+						expanded: allExpanded,
+						expandable: true,
+					}"
+				>
+					<button
+						class="author"
+						@click="allExpanded ? expandedAnnotations.clear() : page.annotations.forEach(x => expandedAnnotations.add(x.id))"
+					>作者</button>
+					<div>#</div>
+					<div>文本</div>
+					<label>
+						阅
+						<input
+							type="checkbox"
+							:disabled="!Number.isFinite(reviewedRatio)"
+							:checked="!!reviewedRatio"
+							:indeterminate="!Number.isInteger(reviewedRatio)"
+							@change="setAnnotationReviewed(page.annotations, ($event.target as HTMLInputElement).checked)"
+						>
+					</label>
+				</div>
+				<div
+					v-for="(annotation, i) in page.annotations"
+					:key="annotation.id"
+					class="annotation"
+					:class="{
+						selected: selectedAnnotationId === annotation.id,
+						expanded: expandedAnnotations.has(annotation.id),
+						expandable: annotation.revisions.length > 1,
+					}"
+					@mousedown="selectedAnnotationId !== annotation.id && selectAnnotation(annotation.id)"
+					@focusin="selectedAnnotationId !== annotation.id && selectAnnotation(annotation.id)"
+				>
+					<button
+					 	v-for="revision in annotation.revisions.slice(-1)"
+						class="author"
+						@click="expandedAnnotations.has(annotation.id) ? expandedAnnotations.delete(annotation.id) : expandedAnnotations.add(annotation.id)"
+					>
+						<template v-if="revision.author">{{ revision.author }}</template>
+						<i v-else>无名氏</i>
+					</button>
+					<div
+						class="number"
+						:style="{ backgroundColor: categoryColorMap.get(annotation.category_id) }"
+						v-text="i + 1"
+					/>
+					<textarea
+						:ref="el => {
+							if (el) {
+								textareas.set(annotation.id, el as HTMLTextAreaElement)
+							} else {
+								textareas.delete(annotation.id)
+							}
+						}"
+						:value="annotation.revisions.at(-1)?.text ?? ''"
+						@change="updateAnnotationText(annotation, ($event.target as HTMLTextAreaElement).value)"
+					/>
+					<input
+						v-for="revision in annotation.revisions.slice(-1)"
+						type="checkbox"
+						:checked="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
+						:disabled="revision.author === preferences.author"
+						@change="setAnnotationReviewed([annotation], ($event.target as HTMLInputElement).checked)"
+					>
+					<template v-if="expandedAnnotations.has(annotation.id)">
+						<template v-for="revision in annotation.revisions.slice(0, -1).reverse()">
+							<span class="author">
+								<template v-if="revision.author">{{ revision.author }}</template>
+								<i v-else>无名氏</i>
+							</span>
+							<pre>{{ revision.text }}</pre>
+							<input
+								type="checkbox"
+								:checked="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
+								disabled
+							>
+						</template>
+					</template>
+				</div>
 			</div>
 		</template>
+		<div v-else-if="sync.error.value" class="error">
+			{{ sync.error }}
+		</div>
 	</div>
 </template>
 
@@ -187,11 +434,33 @@ watch(() => props.projectId, () => refresh.execute())
 	height: 100%;
 	touch-action: none;
 	user-select: none;
+}
+
+.marker {
 	cursor: default;
 }
 
-.canvas > svg.dragging {
-	cursor: grabbing;
+.marker circle {
+	fill-opacity: .67;
+	stroke: white;
+	stroke-width: 1;
+}
+
+.marker:hover circle {
+	fill-opacity: 1;
+}
+
+.marker.selected circle {
+	fill-opacity: 1;
+	stroke: black;
+	stroke-width: 3;
+}
+
+.marker text {
+	text-anchor: middle;
+	dominant-baseline: central;
+	font-size: 18px;
+	fill: white;
 }
 
 .toolbar {
@@ -215,8 +484,115 @@ watch(() => props.projectId, () => refresh.execute())
 	bottom: 0;
 }
 
+.toolbar.d {
+	right: 0;
+	bottom: 0;
+}
+
+.categories {
+	position: absolute;
+	left: 10px;
+	bottom: 52px;
+	margin: 0;
+	padding: 12px;
+	max-width: calc(100% - 20px);
+	max-height: calc(100% - 120px);
+	overflow: auto;
+	border: 1px solid #aaa;
+	border-radius: 8px;
+	box-shadow: 0 4px 20px #0003;
+}
+
 .annotations {
 	flex: 0 0 400px;
+	min-width: 0;
+	overflow: auto scroll;
+	display: grid;
+	align-content: start;
+}
+
+.annotation-header,
+.annotation {
+	display: grid;
+	grid-template-columns: 6em 2ch 1fr auto;
+	align-items: baseline;
+}
+
+.annotation-header > *,
+.annotation > * {
+	min-width: 0;
+	padding: 4px;
+}
+
+.annotation-header {
+	font-weight: bold;
+}
+
+.annotation.selected {
+	background: #6cf;
+}
+
+.annotations .author {
+	grid-column: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	border: none;
+	text-align: left;
+}
+
+.annotations .author::before {
+	content: "";
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+}
+
+.annotations .expandable button.author::before {
+	content: "+";
+}
+
+.annotations .expandable.expanded button.author::before {
+	content: "−";
+}
+
+.annotations .number {
+	grid-column: 2;
+	color: white;
+	border-radius: 50%;
+	text-align: center;
+	padding: 0;
+}
+
+.annotations textarea {
+	grid-column: 3;
+	resize: vertical;
+	background: transparent;
+	border: none;
+	outline-offset: -2px;
+}
+
+@supports (field-sizing: content) {
+	.annotations textarea {
+		field-sizing: content;
+		resize: none;
+	}
+}
+
+.annotations pre {
+	grid-column: 3;
+}
+
+.annotations input {
+	margin: 4px;
+}
+
+.annotation-header > label > input {
+	margin: 0;
+}
+
+.history {
+	color: gray;
 }
 
 @media (min-aspect-ratio: 1 / 1) {

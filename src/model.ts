@@ -1,5 +1,5 @@
 import { computed, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue'
-import { StorageSerializers, useLocalStorage, useSessionStorage } from '@vueuse/core'
+import { StorageSerializers, toReactive, useLocalStorage, useSessionStorage } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { klona } from 'klona/json'
 import { apiGET, apiPOST, apiUsername } from './api.ts'
@@ -160,12 +160,12 @@ function applyOperation(project: Project, operation: Operation): void {
 				?.annotations.find(x => x.id === operation.annotationId)
 			if (annotation) {
 				const latest = annotation.revisions.at(-1)
-				if (latest?.author === preferences.value.author && !latest.reviewers.length) {
+				if (latest?.author === preferences.author && !latest.reviewers.length) {
 					latest.text = operation.text
 				} else {
 					annotation.revisions.push({
 						id: nanoid(8),
-						author: preferences.value.author,
+						author: preferences.author,
 						reviewers: [],
 						text: operation.text,
 					})
@@ -179,9 +179,9 @@ function applyOperation(project: Project, operation: Operation): void {
 				const revision = page.annotations.find(x => x.id === target.annotationId)?.revisions
 					?.find(x => x.id === target.revisionId && x.text === target.text)
 				if (revision) {
-					const authorIndex = revision.reviewers.indexOf(preferences.value.author)
+					const authorIndex = revision.reviewers.indexOf(preferences.author)
 					if (operation.reviewed) {
-						if (authorIndex < 0) revision.reviewers.push(preferences.value.author)
+						if (authorIndex < 0) revision.reviewers.push(preferences.author)
 					} else {
 						if (authorIndex >= 0) revision.reviewers.splice(authorIndex, 1)
 					}
@@ -296,11 +296,16 @@ export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
 	}
 }
 
-export const preferences = useLocalStorage('ccblate preferences', {
+const defaultPreferences = {
 	author: '',
 	wheelZoom: true,
 	wheelSpeed: 1,
 	labelPlusPrecision: 2,
 	autoSync: true,
 	autoSyncInterval: 5,
-}, { mergeDefaults: true })
+}
+export const preferences = toReactive<typeof defaultPreferences>(useLocalStorage(
+	'ccblate preferences',
+	defaultPreferences,
+	{ mergeDefaults: true, writeDefaults: false },
+))

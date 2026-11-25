@@ -39,9 +39,9 @@ const reviewedRatio = computed(() => {
 	for (const x of page.value.annotations) {
 		const revision = x.revisions.at(-1)
 		if (!revision) continue
-		if (revision.author === preferences.value.author) continue
+		if (revision.author === preferences.author) continue
 		n++
-		s += +revision.reviewers.includes(preferences.value.author)
+		s += +revision.reviewers.includes(preferences.author)
 	}
 	return s / n
 })
@@ -123,13 +123,13 @@ function pointerUp(event: PointerEvent) {
 
 function wheel(event: WheelEvent) {
 	startOfClick = undefined
-	if (preferences.value.wheelZoom !== event.ctrlKey) {
+	if (preferences.wheelZoom !== event.ctrlKey) {
 		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
 		zoomAt(event.clientX - rect.left, event.clientY - rect.top,
-			Math.exp(-event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1) * preferences.value.wheelSpeed / 1000))
+			Math.exp(-event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1) * preferences.wheelSpeed / 1000))
 	} else {
-		transform.x += -event.deltaX * preferences.value.wheelSpeed
-		transform.y += -event.deltaY * preferences.value.wheelSpeed
+		transform.x += -event.deltaX * preferences.wheelSpeed
+		transform.y += -event.deltaY * preferences.wheelSpeed
 		// todo transform scale with deltaZ
 	}
 }
@@ -164,8 +164,8 @@ function updateAnnotationText(annotation: Annotation, text: string) {
 
 function setAnnotationReviewed(annotations: Annotation[], reviewed: boolean) {
 	const targets = annotations.filter(x => x.revisions.length
-		&& x.revisions.at(-1)!.author !== preferences.value.author
-		&& x.revisions.at(-1)!.reviewers.includes(preferences.value.author) !== reviewed)
+		&& x.revisions.at(-1)!.author !== preferences.author
+		&& x.revisions.at(-1)!.reviewers.includes(preferences.author) !== reviewed)
 		.map(x => ({
 			annotationId: x.id,
 			revisionId: x.revisions.at(-1)!.id,
@@ -178,8 +178,8 @@ watch(() => props.projectId, () => sync.execute())
 {
 	const { pause, resume } = useIntervalFn(() => {
 		sync.execute()
-	}, () => preferences.value.autoSyncInterval * 60000, { immediate: false })
-	watchEffect(() => preferences.value.autoSync ? resume() : pause())
+	}, () => preferences.autoSyncInterval * 60000, { immediate: false })
+	watchEffect(() => preferences.autoSync ? resume() : pause())
 }
 </script>
 

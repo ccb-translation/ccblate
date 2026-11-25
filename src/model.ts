@@ -78,6 +78,55 @@ export type Project = {
 	pages: Page[],
 }
 
+export function exportProjectAsLabelPlus(project: Project, precision: number): string {
+	const categoryIndexMap = new Map(project.annotation_categories.map((x, i) => [x.id, i + 1]))
+	let y = `\ufeff1,0
+-
+${project.annotation_categories.map(group => group.name === '-' || group.name.trim() === '' ? `“${group.name}”` : group.name).join('\n')}
+-
+由 ccblate 导出
+
+
+`
+	for (const page of project.pages) {
+		y += `>>>>>>>>[${page.filename}]<<<<<<<<\n`
+		for (const [i, annotation] of page.annotations.entries()) {
+			const categoryIndex = categoryIndexMap.get(annotation.category_id)
+			if (!categoryIndex) throw new Error(`页面 ${page.filename} 的标号 ${i + 1} 所在分组已被删除`)
+			y += `----------------[${i + 1}]----------------[${annotation.x.toFixed(precision)},${annotation.y.toFixed(precision)},${categoryIndex}]
+${annotation.revisions.at(-1)?.text ?? ''}\n\n`
+		}
+		y += '\n'
+	}
+	return y.replaceAll('\n', '\r\n')
+}
+
+export function exportProjectAsMeo(project: Project) {
+	const categoryIndexMap = new Map(project.annotation_categories.map((x, i) => [x.id, i]))
+	if (new Set(project.pages.map(page => page.filename)).size !== project.pages.length) {
+		throw new Error('存在同名图片')
+	}
+	return {
+		version: [1, 0],
+		comment: '由 ccblate 导出',
+		groupList: project.annotation_categories.map(category => ({
+			name: category.name,
+			color: category.color.replace(/^#/, '').toUpperCase(),
+		})),
+		transMap: Object.fromEntries(project.pages.map(page => [page.filename, page.annotations.map((annotation, i) => {
+			const groupId = categoryIndexMap.get(annotation.category_id)
+			if (groupId === undefined) throw new Error(`页面 ${page.filename} 的标号 ${i + 1} 所在分组已被删除`)
+			return {
+				index: i + 1,
+				groupId,
+				x: annotation.x,
+				y: annotation.y,
+				text: annotation.revisions.at(-1)?.text ?? '',
+			}
+		})])),
+	}
+}
+
 export async function fetchProject(projectId: string): Promise<{
 	lastCommitId: string,
 	data: Project,
@@ -300,7 +349,7 @@ const defaultPreferences = {
 	author: '',
 	wheelZoom: true,
 	wheelSpeed: 1,
-	labelPlusPrecision: 2,
+	labelPlusFractionDigits: 3,
 	autoSync: true,
 	autoSyncInterval: 5,
 }

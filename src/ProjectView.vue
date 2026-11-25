@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed, watch, watchEffect } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { fetchProject, useLocalProject } from './model.ts'
+import { applyOperations, fetchProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject } from './model.ts'
+import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
 
 const props = defineProps<{
 	projectId: string,
 }>()
-const { data: localProject, metadata: localProjectMetadata } = useLocalProject(() => props.projectId)
+const {
+	data: localProject,
+	metadata: localProjectMetadata,
+	pendingOperations,
+} = useLocalProject(() => props.projectId)
 watchEffect(() => {
 	document.title = `${localProjectMetadata.value?.title} · ccblate`
 })
@@ -37,9 +42,30 @@ const refresh = useAsyncState(async () => {
 
 watch(() => props.projectId, () => refresh.execute())
 
-function exportLabelPlus() {
-	alert('还没做')
+function download(content: Blob | string, filename: string) {
+	if (typeof content === 'string') {
+		content = new Blob([content], { type: 'text/plain;charset=utf-8' })
+	}
+	const url = URL.createObjectURL(content)
+	setTimeout(() => URL.revokeObjectURL(url), 114)
+	const anchor = document.createElement('a')
+	anchor.href = url
+	anchor.download = filename
+	anchor.click()
 }
+
+const exportLabelPlus = useAsyncEffect(() => {
+	download(exportProjectAsLabelPlus(
+		applyOperations(localProject.value!, pendingOperations.value),
+		preferences.labelPlusFractionDigits,
+	), localProjectMetadata.value?.title + '.txt')
+}, { immediate: false })
+
+const exportMeo = useAsyncEffect(() => {
+	download(JSON.stringify(exportProjectAsMeo(
+		applyOperations(localProject.value!, pendingOperations.value),
+	), undefined, 2), localProjectMetadata.value?.title + '.json')
+}, { immediate: false })
 </script>
 
 <template>
@@ -92,7 +118,21 @@ function exportLabelPlus() {
 			<dd>{{ areaVariance.toFixed(3) }}px²</dd>
 		</dl>
 		<h2>导出</h2>
-		<button @click="exportLabelPlus">导出为LabelPlus.txt</button>
+		<h3>LabelPlus.txt</h3>
+		<Form submit-label="导出为LabelPlus.txt" :effect="exportLabelPlus">
+			<label>
+				小数位数
+				<input
+					v-model="preferences.labelPlusFractionDigits"
+					type="number"
+					min="1"
+					max="20"
+					step="1"
+				>
+			</label>
+		</Form>
+		<h3>LabelPlusFX Meo JSON</h3>
+		<Form submit-label="导出为Meo JSON" :effect="exportMeo" />
 	</template>
 </template>
 

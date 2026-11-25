@@ -63,18 +63,6 @@ import { preferences } from './model.ts'
 	<button type="button" @click="preferences.wheelSpeed = -preferences.wheelSpeed">
 		反转滚轮方向
 	</button>
-	<h2>导出</h2>
-	<h3>LabelPlus.txt</h3>
-	<label>
-		小数位数
-		<input
-			v-model="preferences.labelPlusPrecision"
-			type="number"
-			min="1"
-			max="20"
-			step="1"
-		>
-	</label>
 </template>
 
 <style scoped>

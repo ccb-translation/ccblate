@@ -7,7 +7,7 @@ import { type Ref, shallowReadonly, shallowRef } from 'vue'
  * @param options
  */
 export function useAsyncEffect(
-	fn: () => Promise<unknown>,
+	fn: () => unknown,
 	options?: {
 		/**
 		 * Execute once right after the function is invoked.

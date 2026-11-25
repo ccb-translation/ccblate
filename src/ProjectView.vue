@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch, watchEffect } from 'vue'
 import { useAsyncState } from '@vueuse/core'
-import { applyOperations, fetchProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject } from './model.ts'
+import { applyOperations, fetchProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject, jsonify, type Project } from './model.ts'
 import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
 
@@ -54,18 +54,17 @@ function download(content: Blob | string, filename: string) {
 	anchor.click()
 }
 
-const exportLabelPlus = useAsyncEffect(() => {
-	download(exportProjectAsLabelPlus(
+const useExportAndDownloadProject = (exportFunction: (project: Project) => string, extension: string) => useAsyncEffect(() => {
+	download(exportFunction(
 		applyOperations(localProject.value!, pendingOperations.value),
-		preferences.labelPlusFractionDigits,
-	), localProjectMetadata.value?.title + '.txt')
+	), `${localProjectMetadata.value?.title}.${extension}`)
 }, { immediate: false })
 
-const exportMeo = useAsyncEffect(() => {
-	download(JSON.stringify(exportProjectAsMeo(
-		applyOperations(localProject.value!, pendingOperations.value),
-	), undefined, 2), localProjectMetadata.value?.title + '.json')
-}, { immediate: false })
+const exportProject = useExportAndDownloadProject(jsonify, 'json')
+const exportLabelPlus = useExportAndDownloadProject(project =>
+	exportProjectAsLabelPlus(project, preferences.labelPlusFractionDigits), 'txt')
+const exportMeo = useExportAndDownloadProject(project =>
+	JSON.stringify(exportProjectAsMeo(project), undefined, 2), 'json')
 </script>
 
 <template>
@@ -118,6 +117,9 @@ const exportMeo = useAsyncEffect(() => {
 			<dd>{{ areaVariance.toFixed(3) }}px²</dd>
 		</dl>
 		<h2>导出</h2>
+		不含图片
+		<h3>ccblate项目数据</h3>
+		<Form submit-label="导出ccblate项目数据" :effect="exportProject" />
 		<h3>LabelPlus.txt</h3>
 		<Form submit-label="导出为LabelPlus.txt" :effect="exportLabelPlus">
 			<label>

@@ -86,7 +86,7 @@ const exportMeo = useAsyncEffect(() => {
 					<th>#</th>
 					<th>页面</th>
 					<th>文件名</th>
-					<th>标注数量</th>
+					<th>标号数</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -112,7 +112,7 @@ const exportMeo = useAsyncEffect(() => {
 		<dl>
 			<dt>页面数</dt>
 			<dd>{{ localProject.pages.length }}</dd>
-			<dt>标注数</dt>
+			<dt>标号数</dt>
 			<dd>{{ annotationCount }}</dd>
 			<dt>图片面积总体标准差</dt>
 			<dd>{{ areaVariance.toFixed(3) }}px²</dd>

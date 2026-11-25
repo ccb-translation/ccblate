@@ -14,6 +14,7 @@ import { preferences } from './model.ts'
 		作者名
 		<input v-model="preferences.author" type="text" autocomplete="nickname">
 	</label>
+	<div>修改作者名时，已有数据不会变化，曾经的自己将被视作其他用户。</div>
 	<h2>同步</h2>
 	<label>
 		<input v-model="preferences.autoSync" type="checkbox">

@@ -34,33 +34,54 @@ import { preferences } from './model.ts'
 	<h2>界面</h2>
 	滚轮用于
 	<label>
-		<input v-model="preferences.wheelZoom" type="radio" :value="true">
-		缩放
-	</label>
-	<label>
 		<input v-model="preferences.wheelZoom" type="radio" :value="false">
 		滚动
+	</label>
+	<label>
+		<input v-model="preferences.wheelZoom" type="radio" :value="true">
+		缩放
 	</label>
 	<div>Ctrl+滚轮以使用另一功能</div>
 	<br>
 	<label>
-		滚轮速度
+		滚轮滚动速度
 		<input
-			v-model.number="preferences.wheelSpeed"
+			v-model.number="preferences.wheelScrollSpeed"
 			type="range"
 			min="-10"
 			max="10"
 			step="any"
 		>
 		<input
-			v-model="preferences.wheelSpeed"
+			v-model="preferences.wheelScrollSpeed"
 			type="number"
 			min="-10"
 			max="10"
 			step="any"
 		>
 	</label>
-	<button type="button" @click="preferences.wheelSpeed = -preferences.wheelSpeed">
+	<button type="button" @click="preferences.wheelScrollSpeed = -preferences.wheelScrollSpeed">
+		反转滚轮方向
+	</button>
+	<br>
+	<label>
+		滚轮缩放速度
+		<input
+			v-model.number="preferences.wheelZoomSpeed"
+			type="range"
+			min="-10"
+			max="10"
+			step="any"
+		>
+		<input
+			v-model="preferences.wheelZoomSpeed"
+			type="number"
+			min="-10"
+			max="10"
+			step="any"
+		>
+	</label>
+	<button type="button" @click="preferences.wheelZoomSpeed = -preferences.wheelZoomSpeed">
 		反转滚轮方向
 	</button>
 </template>

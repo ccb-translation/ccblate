@@ -57,26 +57,27 @@ async function selectAnnotation(id: string) {
 }
 
 const transform = reactive({ x: 0, y: 0, scale: 1 })
-const pointers = reactive(new Map<number, { x: number, y: number }>)
-let startOfClick: { pointerId: number, x: number, y: number } | undefined
-
-function pointerGesture() {
-	const points = [...pointers.values()]
-	return {
-		x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
-		y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
-		distance: points.length === 2
-			? Math.hypot(points[0]!.x - points[1]!.x, points[0]!.y - points[1]!.y)
-			: 0,
-	}
-}
 
 function zoomAt(x: number, y: number, factor: number) {
-	factor = Math.min(16, Math.max(0.05, transform.scale * factor)) / transform.scale
+	factor = Math.min(Math.max(transform.scale * factor, 0.05), 16) / transform.scale
 	transform.x -= (x - transform.x) * (factor - 1)
 	transform.y -= (y - transform.y) * (factor - 1)
 	transform.scale *= factor
 }
+
+const pointers = reactive(new Map<number, { x: number, y: number }>)
+const pointerGesture = computed(() => {
+	const points = [...pointers.values()]
+	return {
+		x: points.reduce((s, { x }) => s + x, 0) / points.length,
+		y: points.reduce((s, { y }) => s + y, 0) / points.length,
+		d: points.length > 1
+			? Math.hypot(points[0]!.x - points[1]!.x, points[0]!.y - points[1]!.y)
+			: 0,
+	}
+})
+const cursor = computed(() => pointers.size ? 'grabbing' : activeCategoryId.value ? 'crosshair' : 'default')
+let startOfClick: { pointerId: number, x: number, y: number } | undefined
 
 function pointerDown(event: PointerEvent) {
 	(event.currentTarget as SVGSVGElement).setPointerCapture(event.pointerId)
@@ -89,18 +90,18 @@ function pointerDown(event: PointerEvent) {
 function pointerMove(event: PointerEvent) {
 	if (!pointers.has(event.pointerId)) return
 	if (startOfClick?.pointerId === event.pointerId && Math.hypot(event.clientX - startOfClick.x, event.clientY - startOfClick.y) > 4) startOfClick = undefined
-	const before = pointerGesture()
+	const { x: x0, y: y0, d: d0 } = pointerGesture.value
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-	const after = pointerGesture()
-	if (before.distance > 0 && after.distance > 0) {
+	const { x: x1, y: y1, d: d1 } = pointerGesture.value
+	if (d0 && d1) {
 		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
-		zoomAt(before.x - rect.left, before.y - rect.top, after.distance / before.distance)
+		zoomAt(x0 - rect.left, y0 - rect.top, d1 / d0)
 	}
-	transform.x += after.x - before.x
-	transform.y += after.y - before.y
+	transform.x += x1 - x0
+	transform.y += y1 - y0
 }
 
-function pointerUp(event: PointerEvent) {
+function pointerEnd(event: PointerEvent) {
 	if (event.type === 'pointerup' && startOfClick?.pointerId === event.pointerId && page.value && activeCategoryId.value) {
 		const id = nanoid(8)
 		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
@@ -123,14 +124,19 @@ function pointerUp(event: PointerEvent) {
 
 function wheel(event: WheelEvent) {
 	startOfClick = undefined
+	const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+	let s = -[1, 20, rect.height][event.deltaMode]!
 	if (preferences.wheelZoom !== event.ctrlKey) {
-		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
-		zoomAt(event.clientX - rect.left, event.clientY - rect.top,
-			Math.exp(-event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1) * preferences.wheelSpeed / 1000))
+		s *= preferences.wheelZoomSpeed
+		zoomAt(
+			event.clientX - rect.left,
+			event.clientY - rect.top,
+			Math.pow(1.2, event.deltaY * s / 120),
+		)
 	} else {
-		transform.x += -event.deltaX * preferences.wheelSpeed
-		transform.y += -event.deltaY * preferences.wheelSpeed
-		// todo transform scale with deltaZ
+		s *= preferences.wheelScrollSpeed
+		transform.x += event.deltaX * s
+		transform.y += event.deltaY * s
 	}
 }
 
@@ -188,14 +194,12 @@ watch(() => props.projectId, () => sync.execute())
 		<template v-if="project && page">
 			<div class="canvas">
 				<svg
-					:style="{
-						cursor: pointers.size ? 'grabbing' : activeCategoryId ? 'crosshair' : 'default',
-					}"
+					:style="{ cursor }"
 					@pointerdown.prevent="pointerDown"
 					@pointermove="pointerMove"
-					@pointerup="pointerUp"
-					@pointercancel="pointerUp"
-					@lostpointercapture="pointerUp"
+					@pointerup="pointerEnd"
+					@pointercancel="pointerEnd"
+					@lostpointercapture="pointerEnd"
 					@wheel.prevent="wheel"
 					@contextmenu.prevent
 				>

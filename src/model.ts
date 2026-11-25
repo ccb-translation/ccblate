@@ -348,7 +348,8 @@ export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
 const defaultPreferences = {
 	author: '',
 	wheelZoom: true,
-	wheelSpeed: 1,
+	wheelScrollSpeed: 1,
+	wheelZoomSpeed: 1,
 	labelPlusFractionDigits: 3,
 	autoSync: true,
 	autoSyncInterval: 5,

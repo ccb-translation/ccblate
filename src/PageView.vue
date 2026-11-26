@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
-import { useIntervalFn } from '@vueuse/core'
+import { useEventListener, useIntervalFn } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { preferences, useLocalOperations, type Annotation } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
@@ -55,6 +55,27 @@ async function selectAnnotation(id: string) {
 	textareas.get(id)?.focus({ preventScroll: true })
 	textareas.get(id)?.scrollIntoView({ block: 'nearest' })
 }
+
+useEventListener('keydown', event => {
+	if (!page.value) return
+	if (event.ctrlKey || event.metaKey) {
+		if (event.key === 's') {
+			sync.execute()
+		} else if (event.key === 'z' || event.key === 'Z' || event.key === 'y') {
+			if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox' || event.target instanceof HTMLTextAreaElement) return
+			event.key === 'z' ? undo() : redo()
+		} else return
+	} else {
+		if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox' || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return
+		if (/^\d$/.test(event.key)) {
+			const category = annotationCategories.value[(+event.key || 10) - 1]
+			if (category) activeCategoryId.value = category.id
+		} else if (event.key === 'Escape' || event.key === 'v') {
+			activeCategoryId.value = ''
+		} else return
+	}
+	event.preventDefault()
+})
 
 const transform = reactive({ x: 0, y: 0, scale: 1 })
 const svg = useTemplateRef('svg')

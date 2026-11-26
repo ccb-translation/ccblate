@@ -48,12 +48,21 @@ const reviewedRatio = computed(() => {
 watchEffect(() => {
 	document.title = `${metadata.value?.title} / ${page.value?.filename} · ccblate`
 })
-async function selectAnnotation(id: string) {
-	selectedAnnotationId.value = id
+async function selectAnnotation(annotation: Annotation, focus: boolean, center: boolean) {
+	if (selectedAnnotationId.value === annotation.id) return
+	selectedAnnotationId.value = annotation.id
+	if (center && !pointers.size) {
+		const rect = svg.value!.getBoundingClientRect()
+		transform.x = rect.width / 2 - (annotation.x * page.value!.width * transform.scale)
+		transform.y = rect.height / 2 - (annotation.y * page.value!.height * transform.scale)
+	}
 	await nextTick()
-	if (selectedAnnotationId.value !== id) return
-	textareas.get(id)?.focus({ preventScroll: true })
-	textareas.get(id)?.scrollIntoView({ block: 'nearest' })
+	if (selectedAnnotationId.value !== annotation.id) return
+	const textarea = textareas.get(annotation.id)
+	if (textarea) {
+		if (focus) textarea.focus({ preventScroll: true })
+		textarea.scrollIntoView({ block: 'nearest' })
+	}
 }
 
 useEventListener('keydown', event => {
@@ -139,7 +148,7 @@ function pointerDown(event: PointerEvent, annotation?: Annotation) {
 	svg.value!.setPointerCapture(event.pointerId)
 	if (annotation && !draggedAnnotation.value && event.button === 0) {
 		const annotationClient = normalizedToClient(annotation)
-		selectAnnotation(annotation.id)
+		selectAnnotation(annotation, false, false)
 		draggedAnnotation.value = {
 			pointerId: event.pointerId,
 			id: annotation.id,
@@ -215,18 +224,19 @@ function pointerEnd(event: PointerEvent) {
 	} else if (event.type === 'pointerup' && p.isClick && activeCategoryId.value) {
 		const id = nanoid(8)
 		const rect = svg.value!.getBoundingClientRect()
+		const annotation: Annotation = {
+			id,
+			x: Math.min(Math.max((event.clientX - rect.left - transform.x) / transform.scale / page.value!.width, 0), 1),
+			y: Math.min(Math.max((event.clientY - rect.top - transform.y) / transform.scale / page.value!.height, 0), 1),
+			category_id: activeCategoryId.value,
+			revisions: [],
+		}
 		addOperation({
 			type: 'createAnnotation',
 			pageId: props.pageId,
-			annotation: {
-				id,
-				x: Math.min(Math.max((event.clientX - rect.left - transform.x) / transform.scale / page.value!.width, 0), 1),
-				y: Math.min(Math.max((event.clientY - rect.top - transform.y) / transform.scale / page.value!.height, 0), 1),
-				category_id: activeCategoryId.value,
-				revisions: [],
-			},
+			annotation,
 		})
-		selectAnnotation(id)
+		selectAnnotation(annotation, false, false)
 	}
 	pointers.delete(event.pointerId)
 }
@@ -477,8 +487,8 @@ watch(() => props.projectId, () => sync.execute())
 						expanded: expandedAnnotations.has(annotation.id),
 						expandable: annotation.revisions.length > 1,
 					}"
-					@mousedown="selectedAnnotationId !== annotation.id && selectAnnotation(annotation.id)"
-					@focusin="selectedAnnotationId !== annotation.id && selectAnnotation(annotation.id)"
+					@mousedown="selectAnnotation(annotation, true, true)"
+					@focusin="selectAnnotation(annotation, false, true)"
 				>
 					<button
 					 	v-for="revision in annotation.revisions.slice(-1)"

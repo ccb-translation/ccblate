@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { useIntervalFn } from '@vueuse/core'
 import { nanoid } from 'nanoid'
@@ -57,6 +57,23 @@ async function selectAnnotation(id: string) {
 }
 
 const transform = reactive({ x: 0, y: 0, scale: 1 })
+const svg = useTemplateRef('svg')
+
+function clientToNormalized(event: { clientX: number, clientY: number }): { x: number, y: number } {
+	const rect = svg.value!.getBoundingClientRect()
+	return {
+		x: (event.clientX - rect.left - transform.x) / transform.scale / page.value!.width,
+		y: (event.clientY - rect.top - transform.y) / transform.scale / page.value!.height,
+	}
+}
+
+function normalizedToClient(point: { x: number, y: number }): { clientX: number, clientY: number } {
+	const rect = svg.value!.getBoundingClientRect()
+	return {
+		clientX: rect.left + transform.x + point.x * page.value!.width * transform.scale,
+		clientY: rect.top + transform.y + point.y * page.value!.height * transform.scale,
+	}
+}
 
 function zoomAt(x: number, y: number, factor: number) {
 	factor = Math.min(Math.max(transform.scale * factor, 0.05), 16) / transform.scale
@@ -65,7 +82,13 @@ function zoomAt(x: number, y: number, factor: number) {
 	transform.scale *= factor
 }
 
-const pointers = reactive(new Map<number, { x: number, y: number }>)
+const pointers = reactive(new Map<number, {
+	x0: number,
+	y0: number,
+	x: number,
+	y: number,
+	isClick: boolean,
+}>)
 const pointerGesture = computed(() => {
 	const points = [...pointers.values()]
 	return {
@@ -76,25 +99,76 @@ const pointerGesture = computed(() => {
 			: 0,
 	}
 })
-const cursor = computed(() => pointers.size ? 'grabbing' : activeCategoryId.value ? 'crosshair' : 'default')
-let startOfClick: { pointerId: number, x: number, y: number } | undefined
+const draggedAnnotation = ref<{
+	pointerId: number,
+	id: string,
+	hasStarted: boolean,
+	offsetX: number,
+	offsetY: number,
+	x: number,
+	y: number,
+}>()
+const cursor = computed(() =>
+	draggedAnnotation.value?.hasStarted ? 'move'
+	: !draggedAnnotation.value && pointers.size ? 'grabbing'
+	: activeCategoryId.value ? 'crosshair'
+	: 'default')
 
-function pointerDown(event: PointerEvent) {
-	(event.currentTarget as SVGSVGElement).setPointerCapture(event.pointerId)
-	startOfClick = !pointers.size
-		? { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
-		: undefined
-	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+function pointerDown(event: PointerEvent, annotation?: Annotation) {
+	svg.value!.setPointerCapture(event.pointerId)
+	if (annotation && !draggedAnnotation.value && event.button === 0) {
+		const annotationClient = normalizedToClient(annotation)
+		selectAnnotation(annotation.id)
+		draggedAnnotation.value = {
+			pointerId: event.pointerId,
+			id: annotation.id,
+			hasStarted: false,
+			offsetX: event.clientX - annotationClient.clientX,
+			offsetY: event.clientY - annotationClient.clientY,
+			x: annotation.x,
+			y: annotation.y,
+		}
+	} else {
+		draggedAnnotation.value = undefined
+	}
+	// 鼠标左中右键都可触发平移。
+	pointers.set(event.pointerId, {
+		x0: event.clientX,
+		y0: event.clientY,
+		x: event.clientX,
+		y: event.clientY,
+		isClick: true,
+	})
+}
+
+function updateDraggedAnnotation() {
+	if (!draggedAnnotation.value) return
+	const p = pointers.get(draggedAnnotation.value.pointerId)
+	if (!p) return
+	if (!p.isClick) draggedAnnotation.value.hasStarted = true
+	if (!draggedAnnotation.value.hasStarted) return
+	const point = clientToNormalized({
+		clientX: p.x - draggedAnnotation.value.offsetX,
+		clientY: p.y - draggedAnnotation.value.offsetY,
+	})
+	draggedAnnotation.value.x = Math.min(Math.max(point.x, 0), 1)
+	draggedAnnotation.value.y = Math.min(Math.max(point.y, 0), 1)
 }
 
 function pointerMove(event: PointerEvent) {
-	if (!pointers.has(event.pointerId)) return
-	if (startOfClick?.pointerId === event.pointerId && Math.hypot(event.clientX - startOfClick.x, event.clientY - startOfClick.y) > 4) startOfClick = undefined
+	const p = pointers.get(event.pointerId)
+	if (!p) return
 	const { x: x0, y: y0, d: d0 } = pointerGesture.value
-	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+	p.x = event.clientX
+	p.y = event.clientY
+	if (Math.hypot(p.x - p.x0, p.y - p.y0) > 4) p.isClick = false
+	if (draggedAnnotation.value?.pointerId === event.pointerId) {
+		updateDraggedAnnotation()
+		return
+	}
 	const { x: x1, y: y1, d: d1 } = pointerGesture.value
 	if (d0 && d1) {
-		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+		const rect = svg.value!.getBoundingClientRect()
 		zoomAt(x0 - rect.left, y0 - rect.top, d1 / d0)
 	}
 	transform.x += x1 - x0
@@ -102,29 +176,42 @@ function pointerMove(event: PointerEvent) {
 }
 
 function pointerEnd(event: PointerEvent) {
-	if (event.type === 'pointerup' && startOfClick?.pointerId === event.pointerId && page.value && activeCategoryId.value) {
+	const p = pointers.get(event.pointerId)
+	if (!p) return
+	if (draggedAnnotation.value?.pointerId === event.pointerId) {
+		if (event.type === 'pointerup' && draggedAnnotation.value.hasStarted) {
+			addOperation({
+				type: 'updateAnnotation',
+				pageId: props.pageId,
+				annotation: {
+					id: draggedAnnotation.value.id,
+					x: draggedAnnotation.value.x,
+					y: draggedAnnotation.value.y,
+				},
+			})
+		}
+		draggedAnnotation.value = undefined
+	} else if (event.type === 'pointerup' && p.isClick && activeCategoryId.value) {
 		const id = nanoid(8)
-		const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+		const rect = svg.value!.getBoundingClientRect()
 		addOperation({
 			type: 'createAnnotation',
 			pageId: props.pageId,
 			annotation: {
 				id,
-				x: Math.min(Math.max((event.clientX - rect.left - transform.x) / transform.scale / page.value.width, 0), 1),
-				y: Math.min(Math.max((event.clientY - rect.top - transform.y) / transform.scale / page.value.height, 0), 1),
+				x: Math.min(Math.max((event.clientX - rect.left - transform.x) / transform.scale / page.value!.width, 0), 1),
+				y: Math.min(Math.max((event.clientY - rect.top - transform.y) / transform.scale / page.value!.height, 0), 1),
 				category_id: activeCategoryId.value,
 				revisions: [],
 			},
 		})
 		selectAnnotation(id)
 	}
-	startOfClick = undefined
 	pointers.delete(event.pointerId)
 }
 
 function wheel(event: WheelEvent) {
-	startOfClick = undefined
-	const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+	const rect = svg.value!.getBoundingClientRect()
 	let s = -[1, 20, rect.height][event.deltaMode]!
 	if (preferences.wheelZoom !== event.ctrlKey) {
 		s *= preferences.wheelZoomSpeed
@@ -138,12 +225,13 @@ function wheel(event: WheelEvent) {
 		transform.x += event.deltaX * s
 		transform.y += event.deltaY * s
 	}
+	updateDraggedAnnotation()
 }
 
 watch(() => [props.projectId, props.pageId], () => {
 	Object.assign(transform, { x: 0, y: 0, scale: 1 })
 	pointers.clear()
-	startOfClick = undefined
+	draggedAnnotation.value = undefined
 	selectedAnnotationId.value = ''
 	expandedAnnotations.clear()
 	categoriesVisible.value = false
@@ -194,8 +282,9 @@ watch(() => props.projectId, () => sync.execute())
 		<template v-if="project && page">
 			<div class="canvas">
 				<svg
+					ref="svg"
 					:style="{ cursor }"
-					@pointerdown.prevent="pointerDown"
+					@pointerdown.prevent="pointerDown($event)"
 					@pointermove="pointerMove"
 					@pointerup="pointerEnd"
 					@pointercancel="pointerEnd"
@@ -221,9 +310,16 @@ watch(() => props.projectId, () => sync.execute())
 							v-for="(annotation, i) in page.annotations"
 							:key="annotation.id"
 							class="marker"
-							:class="{ selected: selectedAnnotationId === annotation.id }"
-							:transform="`translate(${annotation.x * page.width} ${annotation.y * page.height}) scale(${1 / transform.scale})`"
-							@pointerdown="selectAnnotation(annotation.id)"
+							:class="{
+								selected: selectedAnnotationId === annotation.id,
+								ghost: draggedAnnotation?.hasStarted && draggedAnnotation.id === annotation.id,
+							}"
+							:transform="`translate(${
+								(draggedAnnotation?.id === annotation.id ? draggedAnnotation.x : annotation.x) * page.width
+							} ${
+								(draggedAnnotation?.id === annotation.id ? draggedAnnotation.y : annotation.y) * page.height
+							}) scale(${1 / transform.scale})`"
+							@pointerdown.stop.prevent="pointerDown($event, annotation)"
 							:fill="categoryColorMap.get(annotation.category_id) ?? 'url(#missing-texture)'"
 						>
 							<circle cy="-25" r="15" />
@@ -440,10 +536,6 @@ watch(() => props.projectId, () => sync.execute())
 	user-select: none;
 }
 
-.marker {
-	cursor: default;
-}
-
 .marker circle {
 	fill-opacity: .67;
 	stroke: white;
@@ -454,17 +546,21 @@ watch(() => props.projectId, () => sync.execute())
 	fill-opacity: 1;
 }
 
+.marker text {
+	text-anchor: middle;
+	dominant-baseline: central;
+	font-size: 18px;
+	fill: white;
+}
+
 .marker.selected circle {
 	fill-opacity: 1;
 	stroke: black;
 	stroke-width: 3;
 }
 
-.marker text {
-	text-anchor: middle;
-	dominant-baseline: central;
-	font-size: 18px;
-	fill: white;
+.marker.ghost {
+	opacity: .5;
 }
 
 .toolbar {

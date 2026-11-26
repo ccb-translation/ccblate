@@ -181,6 +181,7 @@ export async function updateProject(projectId: string, callback: (data: Project,
 
 export type Operation =
 	| { type: 'createAnnotation', pageId: string, annotation: Annotation }
+	| { type: 'updateAnnotation', pageId: string, annotation: Partial<Omit<Annotation, 'revisions'>> }
 	| { type: 'updateAnnotationText', pageId: string, annotationId: string, text: string }
 	| {
 		type: 'setAnnotationReviewed',
@@ -202,6 +203,12 @@ function applyOperation(project: Project, operation: Operation): void {
 			const page = project.pages.find(x => x.id === operation.pageId)
 			const annotation = page?.annotations.find(x => x.id === operation.annotation.id)
 			if (page && !annotation) page.annotations.push(klona(operation.annotation))
+			break
+		}
+		case 'updateAnnotation': {
+			const annotation = project.pages.find(x => x.id === operation.pageId)
+				?.annotations.find(x => x.id === operation.annotation.id)
+			if (annotation) Object.assign(annotation, operation.annotation)
 			break
 		}
 		case 'updateAnnotationText': {

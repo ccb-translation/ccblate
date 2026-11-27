@@ -56,7 +56,11 @@
 	.icon {
 		width: 1em;
 		height: 1em;
-		vertical-align: -.2em;
+	}
+
+	.icon.inline {
+		display: inline-block;
+		vertical-align: -.15em;
 	}
 
 	.error {

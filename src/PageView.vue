@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
-import { useEventListener, useIntervalFn } from '@vueuse/core'
+import { useEventListener, useIntervalFn, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { preferences, useLocalOperations, type Annotation } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
@@ -311,6 +311,8 @@ watch(() => props.projectId, () => sync.execute())
 	}, () => preferences.autoSyncInterval * 60000, { immediate: false })
 	watchEffect(() => preferences.autoSync ? resume() : pause())
 }
+
+const isLargeScreen = useMediaQuery('(min-width: 800px)')
 </script>
 
 <template>
@@ -399,9 +401,13 @@ watch(() => props.projectId, () => sync.execute())
 							<path fill="currentColor" d="m5 8 5-5v10" />
 						</svg>
 					</button>
-					<span>{{ pageIndex + 1 }}/{{ project.pages.length }}</span>
+					<span v-if="isLargeScreen">
+						{{ pageIndex + 1 }}/{{ project.pages.length }}
+					</span>
 					<select :value="props.pageId" @change="goToPage(($event.target as HTMLSelectElement).value)">
-						<option v-for="item in project.pages" :key="item.id" :value="item.id">{{ item.filename }}</option>
+						<option v-for="(item, i) in project.pages" :key="item.id" :value="item.id">
+							{{ isLargeScreen ? item.filename : i + 1 }}
+						</option>
 					</select>
 					<button title="下一页" @click="goToPageRelative(1)">
 						<svg class="icon" viewBox="0 0 16 16">
@@ -437,7 +443,7 @@ watch(() => props.projectId, () => sync.execute())
 						</svg>
 					</button>
 				</div>
-				<div class="toolbar d">
+				<div class="toolbar d" v-if="isLargeScreen">
 					<span>{{ page.width }} × {{ page.height }}</span>
 					<span>{{ (transform.scale * 100).toFixed(0) }}%</span>
 				</div>
@@ -557,7 +563,7 @@ watch(() => props.projectId, () => sync.execute())
 
 .canvas {
 	position: relative;
-	flex: 1 0 0;
+	flex: 2 0 0;
 	min-width: 0;
 	min-height: 0;
 }
@@ -638,7 +644,7 @@ watch(() => props.projectId, () => sync.execute())
 }
 
 .annotations {
-	flex: 0 0 400px;
+	flex: 1 0 0;
 	min-width: 0;
 	overflow: auto scroll;
 	display: grid;

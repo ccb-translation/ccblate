@@ -53,8 +53,12 @@ async function selectAnnotation(annotation: Annotation, focus: boolean, center: 
 	selectedAnnotationId.value = annotation.id
 	if (center && !pointers.size) {
 		const rect = svg.value!.getBoundingClientRect()
-		transform.x = rect.width / 2 - (annotation.x * page.value!.width * transform.scale)
-		transform.y = rect.height / 2 - (annotation.y * page.value!.height * transform.scale)
+		const { clientX, clientY } = normalizedToClient(annotation)
+		if (clientX < rect.x + 30 || clientX > rect.x + rect.width - 30
+			|| clientY < rect.y + 100 || clientY > rect.y + rect.height - 60) {
+			transform.x += rect.x + rect.width / 2 - clientX
+			transform.y += rect.y + rect.height / 2 - clientY
+		}
 	}
 	await nextTick()
 	if (selectedAnnotationId.value !== annotation.id) return

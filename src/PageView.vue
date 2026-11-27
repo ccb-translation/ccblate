@@ -16,6 +16,7 @@ const {
 	metadata,
 	pendingOperationCount,
 	addOperation,
+	commit,
 	canUndo,
 	undo,
 	canRedo,
@@ -442,17 +443,17 @@ watch(() => props.projectId, () => sync.execute())
 					<span>{{ page.width }} × {{ page.height }}</span>
 					<span>{{ (transform.scale * 100).toFixed(0) }}%</span>
 				</div>
-				<dialog class="categories" :open="categoriesVisible">
+				<dialog class="categories" :open="categoriesVisible" @focusout="commit">
 					<div v-for="category in annotationCategories" :key="category.id">
 						<input
 							type="color"
 							:value="category.color"
-							@change="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, color: ($event.target as HTMLInputElement).value } })"
+							@input="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, color: ($event.target as HTMLInputElement).value } })"
 						>
 						<input
 							type="text"
 							:value="category.name"
-							@change="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, name: ($event.target as HTMLInputElement).value } })"
+							@input="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, name: ($event.target as HTMLInputElement).value } })"
 						>
 						<button
 							@click="project.pages.some(item => item.annotations.some(x => x.category_id === category.id)) ? $event.view!.alert('请先处理掉该分组下的标签！') : addOperation({ type: 'deleteAnnotationCategory', categoryId: category.id })"
@@ -462,7 +463,7 @@ watch(() => props.projectId, () => sync.execute())
 						@click="addOperation({ type: 'createAnnotationCategory', category: { id: nanoid(8), name: '', color: '#114514' } })">添加</button>
 				</dialog>
 			</div>
-			<div class="annotations">
+			<div class="annotations" @focusout="commit">
 				<div
 					class="annotation-header"
 					:class="{
@@ -521,7 +522,7 @@ watch(() => props.projectId, () => sync.execute())
 							}
 						}"
 						:value="annotation.revisions.at(-1)?.text ?? ''"
-						@change="updateAnnotationText(annotation, ($event.target as HTMLTextAreaElement).value)"
+						@input="updateAnnotationText(annotation, ($event.target as HTMLTextAreaElement).value)"
 					/>
 					<input
 						v-for="revision in annotation.revisions.slice(-1)"

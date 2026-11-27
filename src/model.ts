@@ -260,6 +260,18 @@ function applyOperation(project: Project, operation: Operation): void {
 	}
 }
 
+function mergeOperations(a: Operation, b: Operation): Operation | undefined {
+	if (a.type === 'updateAnnotationText' && b.type === 'updateAnnotationText') {
+		if (a.pageId === b.pageId && a.annotationId === b.annotationId) {
+			return { ...a, text: b.text }
+		}
+	} else if (a.type === 'updateAnnotationCategory' && b.type === 'updateAnnotationCategory') {
+		if (a.category.id === b.category.id) {
+			return { ...a, category: { ...a.category, ...b.category } }
+		}
+	}
+}
+
 export function applyOperations(project: Project, operations: readonly Operation[]): Project {
 	project = klona(project)
 	for (const operation of operations) applyOperation(project, operation)
@@ -318,6 +330,7 @@ export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
 		}
 		return project
 	})
+	let committed = true
 	const operationCountInFlight = ref(0)
 	const canUndo = computed(() => pendingOperations.value.length > operationCountInFlight.value)
 	const canRedo = computed(() => !!redoStack.value.length)
@@ -325,21 +338,34 @@ export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
 		data: optimisticProject,
 		metadata: localMetadata,
 		pendingOperationCount: computed(() => pendingOperations.value.length),
+		commit() {
+			committed = true
+		},
 		addOperation(operation: Operation) {
-			pendingOperations.value.push(operation)
+			const last = pendingOperations.value.at(-1)
+			let merged: Operation | undefined
+			if (!committed && last && (merged = mergeOperations(last, operation))) {
+				pendingOperations.value[pendingOperations.value.length - 1] = merged
+			} else {
+				pendingOperations.value.push(operation)
+			}
+			committed = false
 			redoStack.value = []
 		},
 		canUndo,
 		undo() {
 			if (!canUndo.value) return
+			committed = true
 			redoStack.value.push(pendingOperations.value.pop()!)
 		},
 		canRedo,
 		redo() {
 			if (!canRedo.value) return
+			committed = true
 			pendingOperations.value.push(redoStack.value.pop()!)
 		},
 		sync: useAsyncEffect(async () => {
+			committed = true
 			const n = operationCountInFlight.value = pendingOperations.value.length
 			const result = await updateProject(toValue(projectId), project => {
 				for (let i = 0; i < n; i++) applyOperation(project, pendingOperations.value[i]!)

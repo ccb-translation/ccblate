@@ -246,7 +246,7 @@ function applyOperation(project: Project, operation: Operation): void {
 			break
 		case 'createAnnotationCategory': {
 			const category = project.annotation_categories.find(x => x.id === operation.category.id)
-			if (!category) project.annotation_categories.push(operation.category)
+			if (!category) project.annotation_categories.push(klona(operation.category))
 			break
 		}
 		case 'updateAnnotationCategory': {

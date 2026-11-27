@@ -29,11 +29,9 @@ const annotationCategories = computed(() => project.value?.annotation_categories
 const categoryColorMap = computed(() => new Map(annotationCategories.value.map(x => [x.id, x.color])))
 const activeCategoryId = ref('')
 const selectedAnnotationId = ref('')
-const expandedAnnotations = reactive(new Set<string>)
+const allExpanded = ref(false)
 const textareas = new Map<string, HTMLTextAreaElement>()
 const categoriesVisible = ref(false)
-const allExpanded = computed(() => !!page.value?.annotations.length
-	&& page.value.annotations.every(x => expandedAnnotations.has(x.id)))
 const reviewedRatio = computed(() => {
 	if (!page.value) return NaN
 	let s = 0, n = 0
@@ -271,7 +269,6 @@ watch(() => [props.projectId, props.pageId], () => {
 	pointers.clear()
 	draggedAnnotation.value = undefined
 	selectedAnnotationId.value = ''
-	expandedAnnotations.clear()
 	categoriesVisible.value = false
 })
 
@@ -464,19 +461,21 @@ watch(() => props.projectId, () => sync.execute())
 						@click="addOperation({ type: 'createAnnotationCategory', category: { id: nanoid(8), name: '', color: '#114514' } })">添加</button>
 				</dialog>
 			</div>
-			<div class="annotations" @focusout="commit">
-				<div
-					class="annotation-header"
-					:class="{
-						expanded: allExpanded,
-						expandable: true,
-					}"
-				>
-					<button
-						class="author"
-						@click="allExpanded ? expandedAnnotations.clear() : page.annotations.forEach(x => expandedAnnotations.add(x.id))"
-					>作者</button>
-					<div>#</div>
+			<div
+				class="annotations"
+				:class="{ expanded: allExpanded }"
+				@focusout="commit"
+			>
+				<label>
+					<input v-model="allExpanded" type="checkbox">
+					<svg class="icon inline" viewBox="0 0 24 24">
+						<path fill="currentColor" d="M13.5 8H12v5l4.28 2.54L17 14.33 13.5 12.25M1 12l4 4 4-4H6a7 7 0 112.06 4.94l-1.42 1.42A9 9 0 104 12" />
+					</svg>
+					显示历史与作者
+				</label>
+				<div class="annotation-header">
+					<div v-if="allExpanded" class="author">作者</div>
+					<div style="grid-column: 2">#</div>
 					<div>文本</div>
 					<label>
 						阅
@@ -495,20 +494,14 @@ watch(() => props.projectId, () => sync.execute())
 					class="annotation"
 					:class="{
 						selected: selectedAnnotationId === annotation.id,
-						expanded: expandedAnnotations.has(annotation.id),
-						expandable: annotation.revisions.length > 1,
 					}"
 					@mousedown="selectAnnotation(annotation, true, true)"
 					@focusin="selectAnnotation(annotation, false, true)"
 				>
-					<button
-					 	v-for="revision in annotation.revisions.slice(-1)"
-						class="author"
-						@click="expandedAnnotations.has(annotation.id) ? expandedAnnotations.delete(annotation.id) : expandedAnnotations.add(annotation.id)"
-					>
+					<span v-for="revision in allExpanded ? annotation.revisions.slice(-1) : []" class="author">
 						<template v-if="revision.author">{{ revision.author }}</template>
 						<i v-else>无名氏</i>
-					</button>
+					</span>
 					<div
 						class="number"
 						:style="{ backgroundColor: categoryColorMap.get(annotation.category_id) }"
@@ -532,7 +525,7 @@ watch(() => props.projectId, () => sync.execute())
 						:disabled="revision.author === preferences.author"
 						@change="setAnnotationReviewed([annotation], ($event.target as HTMLInputElement).checked)"
 					>
-					<template v-if="expandedAnnotations.has(annotation.id)">
+					<template v-if="allExpanded">
 						<template v-for="revision in annotation.revisions.slice(0, -1).reverse()">
 							<span class="author">
 								<template v-if="revision.author">{{ revision.author }}</template>
@@ -655,8 +648,13 @@ watch(() => props.projectId, () => sync.execute())
 .annotation-header,
 .annotation {
 	display: grid;
-	grid-template-columns: 6em 2ch 1fr auto;
+	grid-template-columns: 0 2ch 1fr auto;
 	align-items: baseline;
+}
+
+.annotations.expanded .annotation-header,
+.annotations.expanded .annotation {
+	grid-template-columns: 6em 2ch 1fr auto;
 }
 
 .annotation-header > *,
@@ -680,21 +678,6 @@ watch(() => props.projectId, () => sync.execute())
 	text-overflow: ellipsis;
 	border: none;
 	text-align: left;
-}
-
-.annotations .author::before {
-	content: "";
-	display: inline-block;
-	width: 1em;
-	height: 1em;
-}
-
-.annotations .expandable button.author::before {
-	content: "+";
-}
-
-.annotations .expandable.expanded button.author::before {
-	content: "−";
 }
 
 .annotations .number {

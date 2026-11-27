@@ -367,7 +367,7 @@ watch(() => props.projectId, () => sync.execute())
 					</RouterLink>
 					<AsyncEffectButton
 						:effect="sync"
-						:title="`立即同步${pendingOperationCount ? `\n${pendingOperationCount} 次操作待同步` : ''}`"
+						:title="`立即同步（Ctrl+S / ⌘S）${pendingOperationCount ? `\n${pendingOperationCount} 次操作待同步` : ''}`"
 					>
 						<svg class="icon" viewBox="0 0 24 24">
 							<path fill="currentColor" :d="pendingOperationCount
@@ -375,13 +375,13 @@ watch(() => props.projectId, () => sync.execute())
 								: 'M17.65 6.35A8 8 0 1019.73 14H17.65a6 6 0 11-1.43-6.22L13 11h7V4'" />
 						</svg>
 					</AsyncEffectButton>
-					<button title="撤销" :disabled="!canUndo" @click="undo">
+					<button title="撤销（Ctrl+Z / ⌘Z）" :disabled="!canUndo" @click="undo">
 						<svg class="icon" viewBox="0 0 24 24">
 							<path fill="currentColor"
 								d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z" />
 						</svg>
 					</button>
-					<button title="重做" :disabled="!canRedo" @click="redo">
+					<button title="重做（Ctrl+Y / ⌘⇧Z）" :disabled="!canRedo" @click="redo">
 						<svg class="icon" viewBox="0 0 24 24">
 							<path fill="currentColor"
 								d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z" />
@@ -413,15 +413,18 @@ watch(() => props.projectId, () => sync.execute())
 						<svg class="icon" viewBox="16 16 160 160">
 							<path d="m56 144v-120l92 77-35 7 21 47-28 13-22-46" fill="currentColor" />
 						</svg>
+						<span class="shortcut">V</span>
 					</button>
 					<button
-						v-for="{ id, name, color } in annotationCategories"
+						v-for="({ id, name, color }, i) in annotationCategories"
 						:key="id"
 						:style="{ color }"
 						:class="{ active: id === activeCategoryId }"
 						@click="activeCategoryId = id"
 					>
 						{{ name }}
+						<span class="shortcut" v-if="i < 9">{{ i + 1 }}</span>
+						<span class="shortcut" v-else-if="i === 9">0</span>
 					</button>
 					<button title="编辑分组" @click="categoriesVisible = !categoriesVisible">
 						<svg class="icon" viewBox="0 0 6 6">
@@ -556,7 +559,6 @@ watch(() => props.projectId, () => sync.execute())
 	flex: 1 0 0;
 	min-width: 0;
 	min-height: 0;
-	overflow: hidden;
 }
 
 .canvas > svg {

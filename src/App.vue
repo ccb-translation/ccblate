@@ -79,6 +79,7 @@
 	}
 
 	.toolbar > * {
+		position: relative;
 		margin: 0;
 		border: 0;
 		padding: 0 12px;
@@ -108,6 +109,15 @@
 		box-shadow:
 			inset 0 -4px,
 			inset 0 -10px 6px -8px;
+	}
+
+	.toolbar .shortcut {
+		position: absolute;
+		left: 4px;
+		top: 4px;
+		color: #777;
+		font-size: 12px;
+		line-height: 1;
 	}
 }
 </style>

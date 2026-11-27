@@ -182,7 +182,13 @@ export async function updateProject(projectId: string, callback: (data: Project,
 export type Operation =
 	| { type: 'createAnnotation', pageId: string, annotation: Annotation }
 	| { type: 'updateAnnotation', pageId: string, annotation: Partial<Omit<Annotation, 'revisions'>> }
-	| { type: 'updateAnnotationText', pageId: string, annotationId: string, text: string }
+	| {
+		type: 'updateAnnotationText',
+		pageId: string,
+		annotationId: string,
+		revisionId: string,
+		text: string,
+	}
 	| {
 		type: 'setAnnotationReviewed',
 		pageId: string,
@@ -215,17 +221,23 @@ function applyOperation(project: Project, operation: Operation): void {
 			const annotation = project.pages.find(x => x.id === operation.pageId)
 				?.annotations.find(x => x.id === operation.annotationId)
 			if (annotation) {
-				const latest = annotation.revisions.at(-1)
-				if (latest?.author === preferences.author && !latest.reviewers.length) {
-					latest.text = operation.text
+				let index = annotation.revisions.findIndex(x => x.id === operation.revisionId)
+				if (index >= 0) {
+					const revision = annotation.revisions[index]!
+					if (index === annotation.revisions.length - 1 && revision.author === preferences.author && !revision.reviewers.length) {
+						revision.text = operation.text
+						break
+					}
+					index++
 				} else {
-					annotation.revisions.push({
-						id: nanoid(8),
-						author: preferences.author,
-						reviewers: [],
-						text: operation.text,
-					})
+					index = annotation.revisions.length
 				}
+				annotation.revisions.splice(index, 0, {
+					id: operation.revisionId,
+					author: preferences.author,
+					reviewers: [],
+					text: operation.text,
+				})
 			}
 			break
 		}

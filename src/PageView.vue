@@ -290,6 +290,7 @@ function updateAnnotationText(annotation: Annotation, text: string) {
 		type: 'updateAnnotationText',
 		pageId: props.pageId,
 		annotationId: annotation.id,
+		revisionId: annotation.revisions.at(-1)?.id ?? nanoid(8),
 		text,
 	})
 }

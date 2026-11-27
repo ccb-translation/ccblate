@@ -149,6 +149,8 @@ const cursor = computed(() =>
 	: 'default')
 
 function pointerDown(event: PointerEvent, annotation?: Annotation) {
+	if (event.defaultPrevented) return
+	event.preventDefault()
 	svg.value!.setPointerCapture(event.pointerId)
 	if (annotation && !draggedAnnotation.value && event.button === 0) {
 		const annotationClient = normalizedToClient(annotation)
@@ -319,7 +321,7 @@ watch(() => props.projectId, () => sync.execute())
 				<svg
 					ref="svg"
 					:style="{ cursor }"
-					@pointerdown.prevent="pointerDown($event)"
+					@pointerdown="pointerDown($event)"
 					@pointermove="pointerMove"
 					@pointerup="pointerEnd"
 					@pointercancel="pointerEnd"
@@ -354,7 +356,7 @@ watch(() => props.projectId, () => sync.execute())
 							} ${
 								(draggedAnnotation?.id === annotation.id ? draggedAnnotation.y : annotation.y) * page.height
 							}) scale(${1 / transform.scale})`"
-							@pointerdown.stop.prevent="pointerDown($event, annotation)"
+							@pointerdown="pointerDown($event, annotation)"
 							:fill="categoryColorMap.get(annotation.category_id) ?? 'url(#missing-texture)'"
 						>
 							<circle cy="-25" r="15" />

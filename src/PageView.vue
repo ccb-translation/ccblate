@@ -614,7 +614,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 .toolbar {
 	position: absolute;
 	white-space: nowrap;
-	margin: 10px;
+	margin: 8px;
 }
 
 .toolbar.a {
@@ -639,12 +639,12 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .categories {
 	position: absolute;
-	left: 10px;
-	bottom: 52px;
+	left: 8px;
+	bottom: 50px;
 	margin: 0;
 	padding: 12px;
-	max-width: calc(100% - 20px);
-	max-height: calc(100% - 120px);
+	max-width: calc(100% - 16px);
+	max-height: calc(100% - 112px);
 	overflow: auto;
 	border: 1px solid #aaa;
 	border-radius: 8px;

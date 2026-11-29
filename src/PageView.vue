@@ -473,24 +473,26 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 						@click="addOperation({ type: 'createAnnotationCategory', category: { id: nanoid(8), name: '', color: '#114514' } })">添加</button>
 				</dialog>
 			</div>
+			<div class="splitter"></div>
 			<div
 				class="annotations"
 				:class="{ expanded: allExpanded }"
 				@focusout="commit"
 			>
-				<label>
-					<input v-model="allExpanded" type="checkbox">
-					<svg class="icon inline" viewBox="0 0 24 24">
-						<path fill="currentColor" d="M13.5 8H12v5l4.28 2.54L17 14.33 13.5 12.25M1 12l4 4 4-4H6a7 7 0 112.06 4.94l-1.42 1.42A9 9 0 104 12" />
-					</svg>
-					显示历史与作者
-				</label>
 				<div class="annotation-header">
-					<div v-if="allExpanded" class="author">作者</div>
-					<div style="grid-column: 2">#</div>
-					<div>文本</div>
-					<label>
-						阅
+					<div>#</div>
+					<div>
+						文本
+						<label title="显示修订历史记录与作者">
+							<input v-model="allExpanded" type="checkbox">
+							<svg class="icon inline" viewBox="0 0 24 24">
+								<path fill="currentColor" d="M13.5 8H12v5l4.28 2.54L17 14.33 13.5 12.25M1 12l4 4 4-4H6a7 7 0 112.06 4.94l-1.42 1.42A9 9 0 104 12" />
+							</svg>
+						</label>
+					</div>
+					<div v-if="allExpanded">作者</div>
+					<label class="review">
+						<span>阅</span>
 						<input
 							type="checkbox"
 							:disabled="!Number.isFinite(reviewedRatio)"
@@ -510,10 +512,6 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					@mousedown="selectAnnotation(annotation, true, true)"
 					@focusin="selectAnnotation(annotation, false, true)"
 				>
-					<span v-for="revision in allExpanded ? annotation.revisions.slice(-1) : []" class="author">
-						<template v-if="revision.author">{{ revision.author }}</template>
-						<i v-else>无名氏</i>
-					</span>
 					<div
 						class="number"
 						:style="{ backgroundColor: categoryColorMap.get(annotation.category_id) }"
@@ -530,13 +528,18 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 						:value="annotation.revisions.at(-1)?.text ?? ''"
 						@input="updateAnnotationText(annotation, ($event.target as HTMLTextAreaElement).value)"
 					/>
-					<input
-						v-for="revision in annotation.revisions.slice(-1)"
-						type="checkbox"
-						:checked="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
-						:disabled="revision.author === preferences.author"
-						@change="setAnnotationReviewed([annotation], ($event.target as HTMLInputElement).checked)"
-					>
+					<span v-for="revision in allExpanded ? annotation.revisions.slice(-1) : []" class="author">
+						<template v-if="revision.author">{{ revision.author }}</template>
+						<i v-else>无名氏</i>
+					</span>
+					<label v-for="revision in annotation.revisions.slice(-1)" class="review">
+						<input
+							type="checkbox"
+							:checked="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
+							:disabled="revision.author === preferences.author"
+							@change="setAnnotationReviewed([annotation], ($event.target as HTMLInputElement).checked)"
+						>
+					</label>
 					<template v-if="allExpanded">
 						<template v-for="revision in annotation.revisions.slice(0, -1).reverse()">
 							<span class="author">
@@ -544,11 +547,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 								<i v-else>无名氏</i>
 							</span>
 							<pre>{{ revision.text }}</pre>
-							<input
-								type="checkbox"
-								:checked="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
-								disabled
-							>
+							<span
+								class="review"
+								v-if="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
+							>✓</span>
 						</template>
 					</template>
 				</div>
@@ -649,6 +651,12 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	box-shadow: 0 4px 20px #0003;
 }
 
+.splitter {
+	flex: 0 0 2px;
+	background: gray;
+	border: 1px outset silver;
+}
+
 .annotations {
 	flex: 1 0 0;
 	min-width: 0;
@@ -660,13 +668,14 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 .annotation-header,
 .annotation {
 	display: grid;
-	grid-template-columns: 0 2ch 1fr auto;
+	grid-template-columns: 2ch 1fr 0 24px;
 	align-items: baseline;
+	padding: 0 8px;
 }
 
 .annotations.expanded .annotation-header,
 .annotations.expanded .annotation {
-	grid-template-columns: 6em 2ch 1fr auto;
+	grid-template-columns: 2ch 1fr 6em 24px;
 }
 
 .annotation-header > *,
@@ -683,17 +692,8 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	background: #6cf;
 }
 
-.annotations .author {
-	grid-column: 1;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	border: none;
-	text-align: left;
-}
-
 .annotations .number {
-	grid-column: 2;
+	grid-column: 1;
 	color: white;
 	border-radius: 50%;
 	text-align: center;
@@ -701,7 +701,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 }
 
 .annotations textarea {
-	grid-column: 3;
+	grid-column: 2;
 	resize: vertical;
 	background: transparent;
 	border: none;
@@ -716,15 +716,42 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 }
 
 .annotations pre {
+	grid-column: 2;
+}
+
+.annotations .author {
 	grid-column: 3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	border: none;
+	text-align: left;
+	font-size: 75%;
 }
 
-.annotations input {
-	margin: 4px;
+.annotations .review {
+	grid-column: 4;
+	text-align: center;
 }
 
-.annotation-header > label > input {
+.annotations .review > input {
 	margin: 0;
+	width: 1em;
+	height: 1em;
+	accent-color: #6cf;
+}
+
+.annotation-header > .review {
+	position: relative;
+}
+
+.annotation-header > .review > span {
+	position: absolute;
+	right: 100%;
+}
+
+.annotation-header > .review > input {
+	vertical-align: -.15em;
 }
 
 .history {

@@ -280,14 +280,12 @@ watch(() => [props.projectId, props.pageId], () => {
 	categoriesVisible.value = false
 })
 
-function goToPage(pageId: string) {
-	return router.replace(`/projects/${props.projectId}/${pageId}`)
+function getRelativePageId(offset: number) {
+	if (!project.value?.pages.length) return props.pageId
+	return project.value.pages[((pageIndex.value + offset) % project.value.pages.length + project.value.pages.length) % project.value.pages.length]!.id
 }
-
-function goToPageRelative(offset: number) {
-	if (!project.value?.pages.length) return
-	return goToPage(project.value.pages[((pageIndex.value + offset) % project.value.pages.length + project.value.pages.length) % project.value.pages.length]!.id)
-}
+const previousPageId = computed(() => getRelativePageId(-1))
+const nextPageId = computed(() => getRelativePageId(1))
 
 function updateAnnotationText(annotation: Annotation, text: string) {
 	if (annotation.revisions.at(-1)?.text === text) return
@@ -404,24 +402,24 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar b">
-					<button title="上一页" @click="goToPageRelative(-1)">
+					<RouterLink title="上一页" :to="`/projects/${props.projectId}/${previousPageId}`" replace>
 						<svg class="icon" viewBox="0 0 16 16">
 							<path fill="currentColor" d="m5 8 5-5v10" />
 						</svg>
-					</button>
+					</RouterLink>
 					<span v-if="isLargeScreen">
 						{{ pageIndex + 1 }}/{{ project.pages.length }}
 					</span>
-					<select :value="props.pageId" @change="goToPage(($event.target as HTMLSelectElement).value)">
+					<select :value="props.pageId" @change="$router.replace(`/projects/${props.projectId}/${($event.target as HTMLSelectElement).value}`)">
 						<option v-for="(item, i) in project.pages" :key="item.id" :value="item.id">
 							{{ isLargeScreen ? item.filename : i + 1 }}
 						</option>
 					</select>
-					<button title="下一页" @click="goToPageRelative(1)">
+					<RouterLink title="下一页" :to="`/projects/${props.projectId}/${nextPageId}`" replace>
 						<svg class="icon" viewBox="0 0 16 16">
 							<path fill="currentColor" d="m11 8-5-5v10" />
 						</svg>
-					</button>
+					</RouterLink>
 				</div>
 				<div class="toolbar c">
 					<button

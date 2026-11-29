@@ -163,6 +163,10 @@ function pointerDown(event: PointerEvent, annotation?: Annotation) {
 			x: annotation.x,
 			y: annotation.y,
 		}
+		if (event.pointerType === 'touch') {
+			const draggedAnnotationValueCaptured = draggedAnnotation.value
+			setTimeout(() => draggedAnnotationValueCaptured.hasStarted = true, 400)
+		}
 	} else {
 		draggedAnnotation.value = undefined
 	}
@@ -198,8 +202,12 @@ function pointerMove(event: PointerEvent) {
 	p.y = event.clientY
 	if (Math.hypot(p.x - p.x0, p.y - p.y0) > 4) p.isClick = false
 	if (draggedAnnotation.value?.pointerId === event.pointerId) {
-		updateDraggedAnnotation()
-		return
+		if (event.pointerType === 'touch' && !p.isClick && !draggedAnnotation.value.hasStarted) {
+			draggedAnnotation.value = undefined
+		} else {
+			updateDraggedAnnotation()
+			return
+		}
 	}
 	const { x: x1, y: y1, d: d1 } = pointerGesture.value
 	if (d0 && d1) {
@@ -214,7 +222,7 @@ function pointerEnd(event: PointerEvent) {
 	const p = pointers.get(event.pointerId)
 	if (!p) return
 	if (draggedAnnotation.value?.pointerId === event.pointerId) {
-		if (event.type === 'pointerup' && draggedAnnotation.value.hasStarted) {
+		if (event.type === 'pointerup' && !p.isClick && draggedAnnotation.value.hasStarted) {
 			addOperation({
 				type: 'updateAnnotation',
 				pageId: props.pageId,

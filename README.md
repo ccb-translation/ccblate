@@ -32,3 +32,11 @@ ccblate基于[Serverless at Home](https://backendathome.github.io/)思想，不�
 pnpm install
 pnpm dev
 ```
+
+## 致谢
+
+界面设计与交互一部分参考了[LabelPlusFX](https://github.com/Meodinger/LabelPlusFX)([_New](https://github.com/Lost-Swords/LabelPlusFX_New))与[萌翻前端](https://github.com/moeflow-com/moeflow-frontend)，不过没有直接使用其代码。
+
+功能图标来自[Material Design Icons](https://pictogrammers.com/library/mdi/)，有修改。
+
+使用的开源库请参照package.json。

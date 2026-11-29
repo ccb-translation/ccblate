@@ -100,6 +100,13 @@ const exportMeo = useExportAndDownloadProject(project =>
 						<RouterLink :to="`/projects/${projectId}/${page.id}`">
 							{{ page.filename }}
 						</RouterLink>
+						{{ ' ' }}
+						<a title="在新标签页中打开图片" :href="page.url" target="_blank">
+							<svg class="icon inline" viewBox="0 0 24 24">
+								<path d="m12.79 15.83-2.75-3.54L6.5 17h11l-2.75-3.53" fill="currentColor"/>
+								<path d="m12 4H5a1 1 0 00-1 1v14a1 1 0 001 1h14a1 1 0 001-1v-7M20 10V4h-6m6 0-7.5 7.5" fill="none" stroke="currentColor" stroke-width="2" />
+							</svg>
+						</a>
 					</td>
 					<td>
 						{{ page.annotations.length }}

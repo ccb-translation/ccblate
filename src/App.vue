@@ -92,7 +92,7 @@
 	}
 
 	.toolbar :disabled {
-		color: gray;
+		opacity: .5;
 	}
 
 	.toolbar a {
@@ -100,7 +100,7 @@
 	}
 
 	.toolbar > :is(a, button, select):not(:disabled, .active):hover {
-		background: #aaaa;
+		background: #7777;
 	}
 
 	.toolbar > :is(a, button, select):not(:disabled, .active):active {
@@ -119,9 +119,16 @@
 		position: absolute;
 		left: 4px;
 		top: 4px;
-		color: #777;
+		opacity: .5;
 		font-size: 12px;
 		line-height: 1;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.toolbar {
+			background: #333d;
+			color: white;
+		}
 	}
 }
 </style>

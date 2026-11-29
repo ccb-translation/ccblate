@@ -5,6 +5,7 @@ import { useEventListener, useIntervalFn, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { preferences, useLocalOperations, type Annotation } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
+import AnnotationNumberIcon from './AnnotationNumberIcon.vue'
 
 const router = useRouter()
 const props = defineProps<{
@@ -435,10 +436,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					<button
 						v-for="({ id, name, color }, i) in annotationCategories"
 						:key="id"
-						:style="{ color }"
 						:class="{ active: id === activeCategoryId }"
 						@click="activeCategoryId = id"
 					>
+						<AnnotationNumberIcon class="inline" :color value="" />
 						{{ name }}
 						<span class="shortcut" v-if="i < 9">{{ i + 1 }}</span>
 						<span class="shortcut" v-else-if="i === 9">0</span>
@@ -512,11 +513,13 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					@mousedown="selectAnnotation(annotation, true, true)"
 					@focusin="selectAnnotation(annotation, false, true)"
 				>
-					<div
-						class="number"
-						:style="{ backgroundColor: categoryColorMap.get(annotation.category_id) }"
-						v-text="i + 1"
-					/>
+					<span class="number">
+						<AnnotationNumberIcon
+							class="inline"
+							:color="categoryColorMap.get(annotation.category_id)"
+							:value="i + 1"
+						/>
+					</span>
 					<textarea
 						:ref="el => {
 							if (el) {
@@ -694,9 +697,6 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .annotations .number {
 	grid-column: 1;
-	color: white;
-	border-radius: 50%;
-	text-align: center;
 	padding: 0;
 }
 

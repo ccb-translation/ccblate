@@ -14,7 +14,7 @@ export function useAsyncEffect(
 		 *
 		 * When set to false, you will need to execute it manually.
 		 *
-		 * @default true
+		 * @default false
 		 */
 		immediate?: boolean
 	},
@@ -25,7 +25,7 @@ export function useAsyncEffect(
 	execute: () => Promise<undefined>
 } {
 	const {
-		immediate = true,
+		immediate = false,
 	} = options ?? {}
 	const isReady = shallowRef(false)
 	const isLoading = shallowRef(false)

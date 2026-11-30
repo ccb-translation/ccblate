@@ -58,7 +58,7 @@ const useExportAndDownloadProject = (exportFunction: (project: Project) => strin
 	download(exportFunction(
 		applyOperations(localProject.value!, pendingOperations.value),
 	), `${localProjectMetadata.value?.title}.${extension}`)
-}, { immediate: false })
+})
 
 const exportProject = useExportAndDownloadProject(jsonify, 'json')
 const exportLabelPlus = useExportAndDownloadProject(project =>

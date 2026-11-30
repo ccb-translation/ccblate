@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useEventListener, useIntervalFn, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { preferences, useLocalOperations, type Annotation } from './model.ts'
@@ -10,6 +10,11 @@ const props = defineProps<{
 	projectId: string,
 	pageId: string,
 }>()
+watch(() => props.projectId, () => {
+	// 完全想不出怎么才能方便地处理这个情况。
+	// 在传统多页应用中根本不需要考虑的问题，在SPA中源源不断地冒出。
+	location.reload()
+})
 const {
 	data: project,
 	metadata,
@@ -21,7 +26,7 @@ const {
 	canRedo,
 	redo,
 	sync,
-} = useLocalOperations(() => props.projectId)
+} = useLocalOperations(props.projectId)
 const pageIndex = computed(() => project.value?.pages.findIndex(x => x.id === props.pageId) ?? -1)
 const page = computed(() => project.value?.pages[pageIndex.value])
 const annotationCategories = computed(() => project.value?.annotation_categories ?? [])
@@ -271,7 +276,7 @@ function wheel(event: WheelEvent) {
 	updateDraggedAnnotation()
 }
 
-watch(() => [props.projectId, props.pageId], () => {
+watch(() => props.pageId, () => {
 	Object.assign(transform, { x: 0, y: 0, scale: 1 })
 	pointers.clear()
 	draggedAnnotation.value = undefined
@@ -309,7 +314,7 @@ function setAnnotationReviewed(annotations: Annotation[], reviewed: boolean) {
 	if (targets.length) addOperation({ type: 'setAnnotationReviewed', pageId: props.pageId, reviewed, targets })
 }
 
-watch(() => props.projectId, () => sync.execute())
+onMounted(sync.execute)
 {
 	const { pause, resume } = useIntervalFn(() => {
 		sync.execute()
@@ -401,7 +406,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar b">
-					<RouterLink title="上一页" :to="`/projects/${props.projectId}/${previousPageId}`" replace>
+					<RouterLink title="上一页" :to="`/projects/${projectId}/${previousPageId}`" replace>
 						<svg class="icon" viewBox="0 0 16 16">
 							<path fill="currentColor" d="m5 8 5-5v10" />
 						</svg>
@@ -409,12 +414,12 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					<span v-if="isLargeScreen">
 						{{ pageIndex + 1 }}/{{ project.pages.length }}
 					</span>
-					<select :value="props.pageId" @change="$router.replace(`/projects/${props.projectId}/${($event.target as HTMLSelectElement).value}`)">
+					<select :value="props.pageId" @change="$router.replace(`/projects/${projectId}/${($event.target as HTMLSelectElement).value}`)">
 						<option v-for="(item, i) in project.pages" :key="item.id" :value="item.id">
 							{{ isLargeScreen ? item.filename : i + 1 }}
 						</option>
 					</select>
-					<RouterLink title="下一页" :to="`/projects/${props.projectId}/${nextPageId}`" replace>
+					<RouterLink title="下一页" :to="`/projects/${projectId}/${nextPageId}`" replace>
 						<svg class="icon" viewBox="0 0 16 16">
 							<path fill="currentColor" d="m11 8-5-5v10" />
 						</svg>

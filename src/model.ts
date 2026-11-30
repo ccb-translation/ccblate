@@ -338,7 +338,7 @@ export function useLocalProject(projectId: MaybeRefOrGetter<string>): {
 	}
 }
 
-export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
+export function useLocalOperations(projectId: string) {
 	const {
 		data: localProject,
 		metadata: localMetadata,
@@ -390,7 +390,7 @@ export function useLocalOperations(projectId: MaybeRefOrGetter<string>) {
 		sync: useAsyncEffect(async () => {
 			committed = true
 			const n = operationCountInFlight.value = pendingOperations.value.length
-			const result = await updateProject(toValue(projectId), project => {
+			const result = await updateProject(projectId, project => {
 				for (let i = 0; i < n; i++) applyOperation(project, pendingOperations.value[i]!)
 			})
 			localProject.value = result.project

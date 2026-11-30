@@ -288,14 +288,15 @@ function getRelativePageId(offset: number) {
 const previousPageId = computed(() => getRelativePageId(-1))
 const nextPageId = computed(() => getRelativePageId(1))
 
-function updateAnnotationText(annotation: Annotation, text: string) {
-	if (annotation.revisions.at(-1)?.text === text) return
+function updateAnnotationText(annotation: Annotation, newText: string) {
+	const oldText = annotation.revisions.at(-1)?.text ?? ''
+	if (oldText === newText) return
 	addOperation({
 		type: 'updateAnnotationText',
 		pageId: props.pageId,
 		annotationId: annotation.id,
-		revisionId: annotation.revisions.at(-1)?.id ?? nanoid(8),
-		text,
+		oldText,
+		newText,
 	})
 }
 
@@ -305,7 +306,6 @@ function setAnnotationReviewed(annotations: Annotation[], reviewed: boolean) {
 		&& x.revisions.at(-1)!.reviewers.includes(preferences.author) !== reviewed)
 		.map(x => ({
 			annotationId: x.id,
-			revisionId: x.revisions.at(-1)!.id,
 			text: x.revisions.at(-1)!.text,
 		}))
 	if (targets.length) addOperation({ type: 'setAnnotationReviewed', pageId: props.pageId, reviewed, targets })

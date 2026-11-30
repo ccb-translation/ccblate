@@ -50,7 +50,6 @@ export type AnnotationCategory = {
 }
 
 export type AnnotationRevision = {
-	id: string,
 	author: string,
 	reviewers: string[],
 	text: string,
@@ -186,15 +185,14 @@ export type Operation =
 		type: 'updateAnnotationText',
 		pageId: string,
 		annotationId: string,
-		revisionId: string,
-		text: string,
+		oldText: string,
+		newText: string,
 	}
 	| {
 		type: 'setAnnotationReviewed',
 		pageId: string,
 		targets: {
 			annotationId: string,
-			revisionId: string,
 			text: string,
 		}[],
 		reviewed: boolean,
@@ -203,6 +201,7 @@ export type Operation =
 	| { type: 'updateAnnotationCategory', category: Partial<AnnotationCategory> }
 	| { type: 'deleteAnnotationCategory', categoryId: string }
 
+const editableRevisions = new WeakSet<AnnotationRevision>
 function applyOperation(project: Project, operation: Operation): void {
 	switch (operation.type) {
 		case 'createAnnotation': {
@@ -221,31 +220,43 @@ function applyOperation(project: Project, operation: Operation): void {
 			const annotation = project.pages.find(x => x.id === operation.pageId)
 				?.annotations.find(x => x.id === operation.annotationId)
 			if (annotation) {
-				let index = annotation.revisions.findIndex(x => x.id === operation.revisionId)
+				let index = annotation.revisions.length
+				while (--index >= 0) {
+					if (annotation.revisions[index]!.text === operation.oldText) break
+				}
 				if (index >= 0) {
 					const revision = annotation.revisions[index]!
-					if (index === annotation.revisions.length - 1 && revision.author === preferences.author && !revision.reviewers.length) {
-						revision.text = operation.text
+					if (
+						(index === annotation.revisions.length - 1 || editableRevisions.has(revision))
+						&& revision.author === preferences.author
+						&& !revision.reviewers.length
+					) {
+						revision.text = operation.newText
 						break
 					}
 					index++
 				} else {
 					index = annotation.revisions.length
 				}
-				annotation.revisions.splice(index, 0, {
-					id: operation.revisionId,
+				const revision: AnnotationRevision = {
 					author: preferences.author,
 					reviewers: [],
-					text: operation.text,
-				})
+					text: operation.newText,
+				}
+				editableRevisions.add(revision)
+				annotation.revisions.splice(index, 0, revision)
 			}
 			break
 		}
 		case 'setAnnotationReviewed':
 			const page = project.pages.find(x => x.id === operation.pageId)
 			if (page) for (const target of operation.targets) {
-				const revision = page.annotations.find(x => x.id === target.annotationId)?.revisions
-					?.find(x => x.id === target.revisionId && x.text === target.text)
+				const revisions = page.annotations.find(x => x.id === target.annotationId)?.revisions
+				let revision: AnnotationRevision | undefined
+				if (revisions) for (let i = revisions.length - 1; i >= 0; i--) if (revisions[i]!.text === target.text) {
+					revision = revisions[i]
+					break
+				}
 				if (revision) {
 					const authorIndex = revision.reviewers.indexOf(preferences.author)
 					if (operation.reviewed) {
@@ -275,7 +286,7 @@ function applyOperation(project: Project, operation: Operation): void {
 function mergeOperations(a: Operation, b: Operation): Operation | undefined {
 	if (a.type === 'updateAnnotationText' && b.type === 'updateAnnotationText') {
 		if (a.pageId === b.pageId && a.annotationId === b.annotationId) {
-			return { ...a, text: b.text }
+			return { ...a, newText: b.newText }
 		}
 	} else if (a.type === 'updateAnnotationCategory' && b.type === 'updateAnnotationCategory') {
 		if (a.category.id === b.category.id) {

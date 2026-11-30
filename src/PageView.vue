@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
-import { useRouter } from 'vue-router'
 import { useEventListener, useIntervalFn, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { preferences, useLocalOperations, type Annotation } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
 import AnnotationNumberIcon from './AnnotationNumberIcon.vue'
 
-const router = useRouter()
 const props = defineProps<{
 	projectId: string,
 	pageId: string,

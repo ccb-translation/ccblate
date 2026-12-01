@@ -449,7 +449,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 					<button title="编辑分组" @click="categoriesVisible = !categoriesVisible">
 						<svg class="icon" viewBox="0 0 6 6">
-							<path d="m3 1.5v5" stroke="currentColor" stroke-linecap="round" stroke-dasharray=".01 2" />
+							<path d="m3 1v5" stroke="currentColor" stroke-linecap="round" stroke-dasharray=".01 2" />
 						</svg>
 					</button>
 				</div>

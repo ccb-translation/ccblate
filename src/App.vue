@@ -71,7 +71,8 @@
 	.toolbar {
 		display: flex;
 		height: 40px;
-		overflow: hidden;
+		overflow: auto hidden;
+		scrollbar-width: thin;
 		background: #fffc;
 		border-radius: 8px;
 		backdrop-filter: blur(4px);

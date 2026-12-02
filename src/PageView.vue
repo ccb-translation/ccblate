@@ -636,6 +636,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 .toolbar.c {
 	left: 0;
 	bottom: 0;
+	max-width: calc(100% - 16px);
 }
 
 .toolbar.d {

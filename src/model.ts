@@ -181,6 +181,7 @@ export async function updateProject(projectId: string, callback: (data: Project,
 export type Operation =
 	| { type: 'createAnnotation', pageId: string, annotation: Annotation }
 	| { type: 'updateAnnotation', pageId: string, annotation: Partial<Omit<Annotation, 'revisions'>> }
+	| { type: 'moveAnnotation', pageId: string, annotationId: string, after?: string }
 	| {
 		type: 'updateAnnotationText',
 		pageId: string,
@@ -214,6 +215,15 @@ function applyOperation(project: Project, operation: Operation): void {
 			const annotation = project.pages.find(x => x.id === operation.pageId)
 				?.annotations.find(x => x.id === operation.annotation.id)
 			if (annotation) Object.assign(annotation, operation.annotation)
+			break
+		}
+		case 'moveAnnotation': {
+			const annotations = project.pages.find(x => x.id === operation.pageId)?.annotations
+			if (!annotations) break
+			const from = annotations.findIndex(x => x.id === operation.annotationId)
+			if (from < 0) break
+			const to = operation.after ? annotations.findIndex(x => x.id === operation.after) : -1
+			annotations.splice(to + +(from > to), 0, annotations.splice(from, 1)[0]!)
 			break
 		}
 		case 'updateAnnotationText': {

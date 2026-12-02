@@ -81,6 +81,15 @@ useEventListener('keydown', event => {
 			if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox' || event.target instanceof HTMLTextAreaElement) return
 			event.key === 'z' ? undo() : redo()
 		} else return
+	} else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+		const i = page.value.annotations.findIndex(x => x.id === selectedAnnotationId.value)
+		if (i >= 0) {
+			if (i && event.key === 'ArrowUp') {
+				reorderAnnotation(i, i - 1)
+			} else if (i < page.value.annotations.length - 1 && event.key === 'ArrowDown') {
+				reorderAnnotation(i, i + 1)
+			}
+		}
 	} else {
 		if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox' || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return
 		if (/^\d$/.test(event.key)) {
@@ -158,6 +167,16 @@ function pointerDown(event: PointerEvent, annotation?: Annotation) {
 	if (annotation && !draggedAnnotation.value && event.button === 0) {
 		const annotationClient = normalizedToClient(annotation)
 		selectAnnotation(annotation, false, false)
+		if (activeCategoryId.value && annotation.category_id !== activeCategoryId.value) {
+			addOperation({
+				type: 'updateAnnotation',
+				pageId: props.pageId,
+				annotation: {
+					id: annotation.id,
+					category_id: activeCategoryId.value,
+				},
+			})
+		}
 		draggedAnnotation.value = {
 			pointerId: event.pointerId,
 			id: annotation.id,
@@ -312,6 +331,21 @@ function setAnnotationReviewed(annotations: Annotation[], reviewed: boolean) {
 			text: x.revisions.at(-1)!.text,
 		}))
 	if (targets.length) addOperation({ type: 'setAnnotationReviewed', pageId: props.pageId, reviewed, targets })
+}
+
+async function reorderAnnotation(from: number, to: number) {
+	if (from === to) return
+	const fromAnnotation = page.value?.annotations[from]
+	if (!fromAnnotation) return
+	to -= +(from > to)
+	addOperation({
+		type: 'moveAnnotation',
+		pageId: props.pageId,
+		annotationId: fromAnnotation.id,
+		after: page.value?.annotations[to]?.id,
+	})
+	selectedAnnotationId.value = ''
+	selectAnnotation(fromAnnotation, false, false)
 }
 
 onMounted(sync.execute)

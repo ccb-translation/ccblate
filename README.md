@@ -6,13 +6,13 @@
 
 ccblate是一款在线漫画翻译标号协作工具，意在减少翻译工作交接成本，功能类似[LabelPlus](https://github.com/LabelPlus/LabelPlus)与[萌翻](https://github.com/moeflow-com/moeflow)。
 
-ccblate基于[Serverless at Home](https://backendathome.github.io/)思想，不限后端（backend-agnostic）。只要针对特定后端相应编写数种请求的前端代码，数据就可以存储在任何支持通过API增删改查和上传图片的服务中（TODO：目前只支持GitLab后端）。与之对应的代价是，无法实现任何粒度的权限控制。
+ccblate基于[Serverless at Home](https://backendathome.github.io/)思想，不限后端（backend-agnostic）。只要针对特定后端相应编写数种请求的前端代码，数据就可以存储在任何支持通过API增删改查和上传图片的服务中（TODO：目前接口层高度耦合，只支持GitLab后端）。与之对应的代价是，无法实现任何粒度的权限控制。
 
 因为后端不受控制，前端采用本地优先（local-first），定期或手动向后端同步的模式，利用翻译工作对协作实时性要求较低的特点，保证编辑体验的同时避免被后端限流。
 
 ## 使用
 
-访问公开部署的前端：<https://satgo1546.github.io/ccblate/>。
+访问公开部署的前端：<https://ccb-translation.github.io/ccblate/>。
 
 ### 不保存数据
 

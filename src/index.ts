@@ -11,6 +11,7 @@ import UploadView from './UploadView.vue'
 import ProjectView from './ProjectView.vue'
 import PreferencesView from './PreferencesView.vue'
 import PreferencesAuthorView from './PreferencesAuthorView.vue'
+import { preferences } from './model'
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -22,6 +23,9 @@ const router = createRouter({
 			beforeEnter: () => {
 				if (!apiUsername.value) {
 					return { name: 'Login' }
+				}
+				if (!preferences.author) {
+					return { path: '/preferences/author' }
 				}
 			}
 		},

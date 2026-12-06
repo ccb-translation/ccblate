@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiPOST, apiPassword, apiUsername } from './api.ts'
-import { preferences } from './model.ts'
 import Form from './Form.vue'
 
+const route = useRoute()
 const router = useRouter()
 
 const login = useAsyncState(async () => {
@@ -22,7 +22,12 @@ const login = useAsyncState(async () => {
 			throw error;
 		}
 	}
-	await router.push(preferences.author ? '/' : '/preferences/author')
+	await router.push(
+		typeof route.query.redirect === 'string'
+			&& route.query.redirect[0] === '/'
+			&& route.query.redirect[1] !== '/'
+			? route.query.redirect : '/'
+	)
 }, undefined, { immediate: false })
 
 const username = ref('')

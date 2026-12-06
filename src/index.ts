@@ -10,6 +10,7 @@ import NotFound from './NotFound.vue'
 import UploadView from './UploadView.vue'
 import ProjectView from './ProjectView.vue'
 import PreferencesView from './PreferencesView.vue'
+import PreferencesAuthorView from './PreferencesAuthorView.vue'
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -26,6 +27,7 @@ const router = createRouter({
 		},
 		{ path: '/login', name: 'Login', component: LoginView, meta: { title: '登录' } },
 		{ path: '/preferences', component: PreferencesView, meta: { title: '偏好设置' } },
+		{ path: '/preferences/author', component: PreferencesAuthorView, meta: { title: '设置作者名' } },
 		{ path: '/new', component: CreateProjectView, meta: { title: '创建项目' } },
 		{ path: '/projects/:projectId', component: ProjectView, props: true },
 		{ path: '/projects/:projectId/:pageId', component: PageView, props: true },

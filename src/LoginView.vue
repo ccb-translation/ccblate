@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiPOST, apiPassword, apiUsername } from './api.ts'
+import { preferences } from './model.ts'
 import Form from './Form.vue'
 
 const router = useRouter()
@@ -21,7 +22,7 @@ const login = useAsyncState(async () => {
 			throw error;
 		}
 	}
-	await router.push('/')
+	await router.push(preferences.author ? '/' : '/preferences/author')
 }, undefined, { immediate: false })
 
 const username = ref('')

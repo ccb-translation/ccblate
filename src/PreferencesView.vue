@@ -41,7 +41,7 @@ import { preferences } from './model.ts'
 		<input v-model="preferences.wheelZoom" type="radio" :value="true">
 		缩放
 	</label>
-	<div>Ctrl+滚轮以使用另一功能</div>
+	<div>Ctrl / ⌘ + 滚轮以使用另一功能</div>
 	<br>
 	<label>
 		滚轮滚动速度

@@ -281,7 +281,7 @@ function pointerEnd(event: PointerEvent) {
 function wheel(event: WheelEvent) {
 	const rect = svg.value!.getBoundingClientRect()
 	let s = -[1, 20, rect.height][event.deltaMode]!
-	if (preferences.wheelZoom !== event.ctrlKey) {
+	if (preferences.wheelZoom !== (event.ctrlKey || event.metaKey)) {
 		s *= preferences.wheelZoomSpeed
 		zoomAt(
 			event.clientX - rect.left,

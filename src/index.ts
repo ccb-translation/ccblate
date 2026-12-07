@@ -12,6 +12,7 @@ import ProjectView from './ProjectView.vue'
 import PreferencesView from './PreferencesView.vue'
 import PreferencesAuthorView from './PreferencesAuthorView.vue'
 import { preferences } from './model'
+import HelpView from './HelpView.vue'
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -36,6 +37,7 @@ const router = createRouter({
 		{ path: '/projects/:projectId', component: ProjectView, props: true },
 		{ path: '/projects/:projectId/:pageId', component: PageView, props: true },
 		{ path: '/projects/:projectId/upload', component: UploadView, props: true, meta: { title: '添加页面' } },
+		{ path: '/help', component: HelpView, meta: { title: '帮助' } },
 		{ path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound, meta: { title: '¿404?' } },
 	],
 })

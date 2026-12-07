@@ -26,6 +26,12 @@ const refresh = useAsyncState(async () => {
 		</svg>
 		设置
 	</RouterLink>
+	<RouterLink to="/help">
+		<svg class="icon inline" viewBox="0 0 24 24">
+			<path fill="none" stroke="currentColor" stroke-width="3" d="m7.5 8A4.5 4.4 0 1115 11.2c-1.4 1.4-3.5 1.2-3.5 5.8m0 2v3" />
+		</svg>
+		帮助
+	</RouterLink>
 	<Form submit-label="刷新" :effect="refresh" />
 	<table border="1">
 		<thead>

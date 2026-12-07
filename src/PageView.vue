@@ -5,6 +5,7 @@ import { nanoid } from 'nanoid'
 import { preferences, useLocalOperations, type Annotation } from './model.ts'
 import AsyncEffectButton from './AsyncEffectButton.vue'
 import AnnotationNumberIcon from './AnnotationNumberIcon.vue'
+import AuthorAndReviewers from './AuthorAndReviewers.vue'
 
 const props = defineProps<{
 	projectId: string,
@@ -568,10 +569,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 						:value="annotation.revisions.at(-1)?.text ?? ''"
 						@input="updateAnnotationText(annotation, ($event.target as HTMLTextAreaElement).value)"
 					/>
-					<span v-for="revision in allExpanded ? annotation.revisions.slice(-1) : []" class="author">
-						<template v-if="revision.author">{{ revision.author }}</template>
-						<i v-else>无名氏</i>
-					</span>
+					<AuthorAndReviewers v-for="revision in allExpanded ? annotation.revisions.slice(-1) : []" v-bind="revision" class="author" />
 					<label v-for="revision in annotation.revisions.slice(-1)" class="review">
 						<input
 							type="checkbox"
@@ -582,11 +580,8 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</label>
 					<template v-if="allExpanded">
 						<template v-for="revision in annotation.revisions.slice(0, -1).reverse()">
-							<span class="author">
-								<template v-if="revision.author">{{ revision.author }}</template>
-								<i v-else>无名氏</i>
-							</span>
 							<pre>{{ revision.text }}</pre>
+							<AuthorAndReviewers v-bind="revision" class="author" />
 							<span
 								class="review"
 								v-if="revision.author === preferences.author || revision.reviewers.includes(preferences.author)"
@@ -759,11 +754,6 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .annotations .author {
 	grid-column: 3;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	border: none;
-	text-align: left;
 	font-size: 75%;
 }
 

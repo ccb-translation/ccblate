@@ -518,7 +518,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 				:class="{ expanded: allExpanded }"
 				@focusout="commit"
 			>
-				<div class="annotation-header">
+				<div class="annotation-header" v-if="page.annotations.length">
 					<div>#</div>
 					<div>
 						文本
@@ -588,6 +588,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 							>✓</span>
 						</template>
 					</template>
+				</div>
+				<div class="help" v-if="!page.annotations.length">
+					<h1>本页无标号</h1>
+					<p>选择一个分组，然后点击画布创建标号。</p>
 				</div>
 			</div>
 		</template>
@@ -784,6 +788,21 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .history {
 	color: gray;
+}
+
+.help {
+	padding-block: 4px;
+	padding-inline: 8px;
+}
+
+.help h1 {
+	margin: 0;
+	font-size: inherit;
+}
+
+.help p {
+	font-size: 80%;
+	margin-block: 8px;
 }
 
 @media (min-aspect-ratio: 1 / 1) {

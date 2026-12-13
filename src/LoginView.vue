@@ -36,18 +36,20 @@ const password = ref('')
 </script>
 
 <template>
-	<ol class="breadcrumb">
-		<li><LinkToHome /></li>
-		<li class="active">登录</li>
-	</ol>
-	<Form title="登录" submit-label="登录" :effect="login">
-		<label>
-			项目@域
-			<input v-model="username" type="text" autocomplete="username" required>
-		</label>
-		<label>
-			令牌
-			<input v-model="password" type="password" autocomplete="current-password" required>
-		</label>
-	</Form>
+	<div class="page-wrapper">
+		<ol class="breadcrumb">
+			<li><LinkToHome /></li>
+			<li class="active">登录</li>
+		</ol>
+		<Form title="登录" submit-label="登录" :effect="login">
+			<label>
+				项目@域
+				<input v-model="username" type="text" autocomplete="username" required>
+			</label>
+			<label>
+				令牌
+				<input v-model="password" type="password" autocomplete="current-password" required>
+			</label>
+		</Form>
+	</div>
 </template>

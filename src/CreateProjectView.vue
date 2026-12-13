@@ -55,20 +55,22 @@ const create = useAsyncState(async () => {
 </script>
 
 <template>
-	<ol class="breadcrumb">
-		<li><LinkToHome /></li>
-		<li class="active">创建项目</li>
-	</ol>
-	<Form title="创建项目" submit-label="创建" :effect="create">
-		<label>
-			标题
-			<input v-model="title" type="text">
-		</label>
-		<label>
-			ID
-			<input v-model="id" type="text" pattern="^[A-Za-z0-9_\-]+$">
-		</label>
-	</Form>
+	<div class="page-wrapper">
+		<ol class="breadcrumb">
+			<li><LinkToHome /></li>
+			<li class="active">创建项目</li>
+		</ol>
+		<Form title="创建项目" submit-label="创建" :effect="create">
+			<label>
+				标题
+				<input v-model="title" type="text">
+			</label>
+			<label>
+				ID
+				<input v-model="id" type="text" pattern="^[A-Za-z0-9_\-]+$">
+			</label>
+		</Form>
+	</div>
 </template>
 
 <style scoped></style>

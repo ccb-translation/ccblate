@@ -361,7 +361,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 </script>
 
 <template>
-	<div class="container">
+	<div class="root">
 		<template v-if="project && page">
 			<div class="canvas">
 				<svg
@@ -602,7 +602,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 </template>
 
 <style scoped>
-.container {
+.root {
 	height: 100%;
 	display: flex;
 	flex-direction: column;
@@ -806,7 +806,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 }
 
 @media (min-aspect-ratio: 1 / 1) {
-	.container {
+	.root {
 		flex-direction: row;
 	}
 }

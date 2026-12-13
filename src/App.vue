@@ -62,6 +62,12 @@
 }
 
 @layer generic-components {
+	.page-wrapper {
+		margin: 8px auto;
+		padding: 0 8px;
+		max-width: 816px;
+	}
+
 	.icon {
 		width: 1em;
 		height: 1em;
@@ -79,6 +85,7 @@
 
 	.breadcrumb {
 		display: flex;
+		margin-block: 8px;
 		padding: 0;
 		flex-wrap: wrap;
 		list-style: none;

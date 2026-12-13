@@ -11,17 +11,19 @@ const goHome = useAsyncEffect(() => router.push('/'))
 </script>
 
 <template>
-	<ol class="breadcrumb">
-		<li><LinkToHome /></li>
-		<li class="active">设置作者名</li>
-	</ol>
-	<Form title="设置作者名" submit-label="确定" :effect="goHome">
-		<p>设置此浏览器中翻译与校对行为的用户。在发生这些行为之前，仍可随时修改。</p>
-		<label>
-			作者名
-			<input v-model="preferences.author" type="text" required autocomplete="nickname">
-		</label>
-	</Form>
+	<div class="page-wrapper">
+		<ol class="breadcrumb">
+			<li><LinkToHome /></li>
+			<li class="active">设置作者名</li>
+		</ol>
+		<Form title="设置作者名" submit-label="确定" :effect="goHome">
+			<p>设置此浏览器中翻译与校对行为的用户。在发生这些行为之前，仍可随时修改。</p>
+			<label>
+				作者名
+				<input v-model="preferences.author" type="text" required autocomplete="nickname">
+			</label>
+		</Form>
+	</div>
 </template>
 
 <style scoped>

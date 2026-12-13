@@ -20,6 +20,11 @@
 		height: 100%;
 	}
 
+	#app::before {
+		content: "";
+		display: table;
+	}
+
 	:root {
 		line-height: 1.25;
 		overflow-wrap: anywhere;

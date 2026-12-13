@@ -4,6 +4,7 @@ import { useAsyncState } from '@vueuse/core'
 import { applyOperations, fetchProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject, jsonify, type Project } from './model.ts'
 import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
+import LinkToHome from './LinkToHome.vue'
 
 const props = defineProps<{
 	projectId: string,
@@ -68,10 +69,10 @@ const exportMeo = useExportAndDownloadProject(project =>
 </script>
 
 <template>
-	<RouterLink to="/">
-		<img src="/src/favicon.svg" width="32" height="32">
-		ccblate
-	</RouterLink>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li class="active">{{ localProjectMetadata?.title || projectId }}</li>
+	</ol>
 	<Form submit-label="刷新" :effect="refresh" />
 	<template v-if="localProject">
 		<h1>{{ projectId }}</h1>

@@ -2,6 +2,7 @@
 import { useAsyncState } from '@vueuse/core'
 import { fetchGlobalState, localGlobalState } from './model.ts'
 import Form from './Form.vue'
+import LinkToHome from './LinkToHome.vue'
 
 const refresh = useAsyncState(async () => {
 	localGlobalState.value = (await fetchGlobalState()).data
@@ -9,10 +10,9 @@ const refresh = useAsyncState(async () => {
 </script>
 
 <template>
-	<RouterLink to="/">
-		<img src="/src/favicon.svg" width="32" height="32">
-		ccblate
-	</RouterLink>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+	</ol>
 	<RouterLink to="/new">
 		<svg class="icon inline" viewBox="0 0 24 24">
 			<path d="M13 21H5V3H19V13m0 2v8m-4-4h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />

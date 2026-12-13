@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import LinkToHome from './LinkToHome.vue'
 import KeyboardShortcut from './KeyboardShortcut.vue'
 </script>
 
 <template>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li class="active">帮助</li>
+	</ol>
 	<h1>帮助</h1>
 	<h2>全局操作</h2>
 	<dl>

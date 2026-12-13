@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LinkToHome from './LinkToHome.vue'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
@@ -35,6 +36,10 @@ const password = ref('')
 </script>
 
 <template>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li class="active">登录</li>
+	</ol>
 	<Form title="登录" submit-label="登录" :effect="login">
 		<label>
 			项目@域

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LinkToHome from './LinkToHome.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
@@ -61,6 +62,11 @@ const upload = useAsyncState(async () => {
 </script>
 
 <template>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li><RouterLink :to="`/projects/${projectId}`">{{ projectId }}</RouterLink></li>
+		<li class="active">添加页面</li>
+	</ol>
 	<Form title="添加页面" submit-label="上传" :effect="upload">
 		<label>
 			图片文件

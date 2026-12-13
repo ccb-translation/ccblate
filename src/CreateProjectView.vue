@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LinkToHome from './LinkToHome.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
@@ -54,6 +55,10 @@ const create = useAsyncState(async () => {
 </script>
 
 <template>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li class="active">创建项目</li>
+	</ol>
 	<Form title="创建项目" submit-label="创建" :effect="create">
 		<label>
 			标题

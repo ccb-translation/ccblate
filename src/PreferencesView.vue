@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { preferences } from './model.ts'
+import LinkToHome from './LinkToHome.vue'
 </script>
 
 <template>
-	<RouterLink to="/">
-		<img src="/src/favicon.svg" width="32" height="32">
-		ccblate
-	</RouterLink>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li class="active">偏好设置</li>
+	</ol>
 	<h1>偏好设置</h1>
 	<p>保存在本地</p>
 	<h2>翻译</h2>

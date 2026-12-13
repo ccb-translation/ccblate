@@ -50,6 +50,10 @@
 		font: inherit;
 		color: inherit;
 	}
+
+	.router-link-active {
+		font-weight: bold;
+	}
 }
 
 @layer generic-components {
@@ -66,6 +70,26 @@
 	.error {
 		color: red;
 		white-space: pre-wrap;
+	}
+
+	.breadcrumb {
+		display: flex;
+		padding: 0;
+		flex-wrap: wrap;
+		list-style: none;
+	}
+
+	.breadcrumb > li + li {
+		padding-inline-start: .5em;
+	}
+
+	.breadcrumb > li + li::before {
+		content: "/";
+		padding-inline-end: .5em;
+	}
+
+	.breadcrumb > .active {
+		font-weight: bold;
 	}
 
 	.toolbar {

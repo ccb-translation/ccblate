@@ -33,10 +33,12 @@ const upload = useAsyncState(async () => {
 		// 媒体文件按扩展名定义，因此只要上传时改变扩展名，就能使任意文件公开。
 		// https://gitlab.com/gitlab-org/gitlab/-/blob/v18.11.13-ee/lib/gitlab/file_type_detection.rb
 		let uploadName = file.name
-		if (uploadName.includes('.')) {
-			uploadName = uploadName.slice(0, uploadName.lastIndexOf('.'))
+		if (!/\.(png|jpg|jpeg|gif|bmp|tiff|ico|webp|mp4|m4v|mov|webm|ogv|mp3|oga|ogg|spx|wav)$/i.test(uploadName)) {
+			if (uploadName.includes('.')) {
+				uploadName = uploadName.slice(0, uploadName.lastIndexOf('.'))
+			}
+			uploadName += '.gif'
 		}
-		uploadName += '.gif'
 		const bitmap = await createImageBitmap(file)
 		const { width, height } = bitmap
 		bitmap.close()

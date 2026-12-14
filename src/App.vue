@@ -119,9 +119,9 @@
 
 	.button, button, select {
 		display: inline-block;
-		min-height: 40px;
+		min-height: 32px;
 		border: 1px solid #848084;
-		padding: 0 12px;
+		padding: 0 8px;
 		align-content: center;
 		background: linear-gradient(#fffc, #dddc);
 		color: #333;
@@ -141,6 +141,14 @@
 
 	:is(.button, button, select):disabled {
 		color: #3337;
+	}
+
+	.form-input {
+		min-height: 32px;
+		border: 1px solid #848084;
+		padding: 0 8px;
+		background: none;
+		border-radius: 8px;
 	}
 
 	.breadcrumb {

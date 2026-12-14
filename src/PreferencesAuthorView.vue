@@ -20,7 +20,13 @@ const goHome = useAsyncEffect(() => router.push('/'))
 			<p>设置此浏览器中翻译与校对行为的用户。在发生这些行为之前，仍可随时修改。</p>
 			<label>
 				作者名
-				<input v-model="preferences.author" type="text" required autocomplete="nickname">
+				<input
+					v-model="preferences.author"
+					type="text"
+					required
+					autocomplete="nickname"
+					class="form-input"
+				>
 			</label>
 		</Form>
 	</div>

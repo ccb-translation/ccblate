@@ -494,23 +494,26 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</select>
 				</div>
 				<dialog class="categories" :open="categoriesVisible" @focusout="commit">
-					<div v-for="category in annotationCategories" :key="category.id">
+					<template v-for="category in annotationCategories" :key="category.id">
 						<input
 							type="color"
 							:value="category.color"
 							@input="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, color: ($event.target as HTMLInputElement).value } })"
+							class="form-input"
 						>
 						<input
 							type="text"
 							:value="category.name"
 							@input="addOperation({ type: 'updateAnnotationCategory', category: { id: category.id, name: ($event.target as HTMLInputElement).value } })"
+							class="form-input"
 						>
 						<button
 							@click="project.pages.some(item => item.annotations.some(x => x.category_id === category.id)) ? $event.view!.alert('请先处理掉该分组下的标签！') : addOperation({ type: 'deleteAnnotationCategory', categoryId: category.id })"
 						>删除</button>
-					</div>
+					</template>
 					<button
-						@click="addOperation({ type: 'createAnnotationCategory', category: { id: nanoid(8), name: '', color: '#114514' } })">添加</button>
+						@click="addOperation({ type: 'createAnnotationCategory', category: { id: nanoid(8), name: '', color: '#114514' } })"
+					>添加</button>
 				</dialog>
 			</div>
 			<div class="splitter"></div>
@@ -684,13 +687,19 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	left: 8px;
 	bottom: 50px;
 	margin: 0;
+	border: 1px solid #aaa;
 	padding: 12px;
 	max-width: calc(100% - 16px);
 	max-height: calc(100% - 112px);
+	grid-template-columns: auto 160px auto;
+	gap: 4px;
 	overflow: auto;
-	border: 1px solid #aaa;
 	border-radius: 8px;
 	box-shadow: 0 4px 20px #0003;
+}
+
+.categories[open] {
+	display: grid;
 }
 
 .splitter {

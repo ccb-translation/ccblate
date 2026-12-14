@@ -63,11 +63,11 @@ const create = useAsyncState(async () => {
 		<Form title="创建项目" submit-label="创建" :effect="create">
 			<label>
 				标题
-				<input v-model="title" type="text">
+				<input v-model="title" type="text" class="form-input">
 			</label>
 			<label>
 				ID
-				<input v-model="id" type="text" pattern="^[A-Za-z0-9_\-]+$">
+				<input v-model="id" type="text" class="form-input" pattern="^[A-Za-z0-9_\-]+$">
 			</label>
 		</Form>
 	</div>

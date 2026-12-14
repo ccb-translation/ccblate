@@ -138,6 +138,7 @@ const exportMeo = useExportAndDownloadProject(project =>
 					min="1"
 					max="20"
 					step="1"
+					class="form-input"
 				>
 			</label>
 		</Form>

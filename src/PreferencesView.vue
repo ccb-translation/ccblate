@@ -22,7 +22,12 @@ function logout() {
 		<h2>翻译</h2>
 		<label>
 			作者名
-			<input v-model="preferences.author" type="text" autocomplete="nickname">
+			<input
+				v-model="preferences.author"
+				type="text"
+				autocomplete="nickname"
+				class="form-input"
+			>
 		</label>
 		<div>修改作者名时，已有数据不会变化，曾经的自己将被视作其他用户。</div>
 		<h2>同步</h2>
@@ -38,6 +43,7 @@ function logout() {
 				min="1"
 				max="35791"
 				step="1"
+				class="form-input"
 			>
 			分钟
 		</label>
@@ -68,6 +74,7 @@ function logout() {
 				min="-10"
 				max="10"
 				step="any"
+				class="form-input"
 			>
 		</label>
 		<button type="button" @click="preferences.wheelScrollSpeed = -preferences.wheelScrollSpeed">
@@ -89,6 +96,7 @@ function logout() {
 				min="-10"
 				max="10"
 				step="any"
+				class="form-input"
 			>
 		</label>
 		<button type="button" @click="preferences.wheelZoomSpeed = -preferences.wheelZoomSpeed">

@@ -44,11 +44,23 @@ const password = ref('')
 		<Form title="登录" submit-label="登录" :effect="login">
 			<label>
 				项目@域
-				<input v-model="username" type="text" autocomplete="username" required>
+				<input
+					v-model="username"
+					type="text"
+					autocomplete="username"
+					required
+					class="form-input"
+				>
 			</label>
 			<label>
 				令牌
-				<input v-model="password" type="password" autocomplete="current-password" required>
+				<input
+					v-model="password"
+					type="password"
+					autocomplete="current-password"
+					required
+					class="form-input"
+				>
 			</label>
 		</Form>
 	</div>

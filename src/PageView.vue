@@ -412,7 +412,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</g>
 				</svg>
 				<div class="toolbar a">
-					<RouterLink :to="`/projects/${projectId}`" title="返回项目">
+					<RouterLink class="button" title="返回项目" :to="`/projects/${projectId}`">
 						<svg class="icon" viewBox="0 0 96 96">
 							<path d="M80 48 22 48M51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
 						</svg>
@@ -441,20 +441,17 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar b">
-					<RouterLink title="上一页" :to="`/projects/${projectId}/${previousPageId}`" replace>
+					<RouterLink class="button" title="上一页" :to="`/projects/${projectId}/${previousPageId}`" replace>
 						<svg class="icon" viewBox="0 0 16 16">
 							<path fill="currentColor" d="m5 8 5-5v10" />
 						</svg>
 					</RouterLink>
-					<span v-if="isLargeScreen">
-						{{ pageIndex + 1 }}/{{ project.pages.length }}
-					</span>
 					<select :value="props.pageId" @change="$router.replace(`/projects/${projectId}/${($event.target as HTMLSelectElement).value}`)">
 						<option v-for="(item, i) in project.pages" :key="item.id" :value="item.id">
-							{{ isLargeScreen ? item.filename : i + 1 }}
+							{{ isLargeScreen ? `${i + 1}/${project.pages.length}\u2003${item.filename}` : i + 1 }}
 						</option>
 					</select>
-					<RouterLink title="下一页" :to="`/projects/${projectId}/${nextPageId}`" replace>
+					<RouterLink class="button" title="下一页" :to="`/projects/${projectId}/${nextPageId}`" replace>
 						<svg class="icon" viewBox="0 0 16 16">
 							<path fill="currentColor" d="m11 8-5-5v10" />
 						</svg>
@@ -489,8 +486,12 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar d" v-if="isLargeScreen">
-					<span>{{ page.width }} × {{ page.height }}</span>
-					<span>{{ (transform.scale * 100).toFixed(0) }}%</span>
+					<button title="图片尺寸（点击恢复初始视图）" @click="transform.x = transform.y = 0, transform.scale = 1">
+						{{ page.width }} × {{ page.height }}
+					</button>
+					<select>
+						<option value="">{{ (transform.scale * 100).toFixed(0) }}%</option>
+					</select>
 				</div>
 				<dialog class="categories" :open="categoriesVisible" @focusout="commit">
 					<div v-for="category in annotationCategories" :key="category.id">
@@ -621,6 +622,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	height: 100%;
 	touch-action: none;
 	user-select: none;
+	background: gray;
 }
 
 .marker circle {
@@ -729,7 +731,8 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 }
 
 .annotation.selected {
-	background: #6cf;
+	background: #a4a4;
+	box-shadow: inset 3px 0 #a4a;
 }
 
 .annotations .number {
@@ -754,6 +757,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .annotations pre {
 	grid-column: 2;
+	opacity: .75;
 }
 
 .annotations .author {
@@ -770,7 +774,6 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	margin: 0;
 	width: 1em;
 	height: 1em;
-	accent-color: #6cf;
 }
 
 .annotation-header > .review {

@@ -61,6 +61,40 @@
 	}
 }
 
+@layer theme {
+	:root {
+		color: #222;
+		accent-color: #a6c;
+	}
+
+	a {
+		color: #b6e;
+	}
+
+	a:hover {
+		color: #c8f;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root {
+			background: #19161c;
+			color: #e4e0e4;
+		}
+
+		a {
+			color: #c8f;
+		}
+
+		a:hover {
+			color: #cae;
+		}
+	}
+
+	a:active {
+		color: #94c;
+	}
+}
+
 @layer generic-components {
 	.page-wrapper {
 		margin: 8px auto;
@@ -81,6 +115,32 @@
 	.error {
 		color: red;
 		white-space: pre-wrap;
+	}
+
+	.button, button, select {
+		display: inline-block;
+		min-height: 40px;
+		border: 1px solid #848084;
+		padding: 0 12px;
+		align-content: center;
+		background: linear-gradient(#fffc, #dddc);
+		color: #333;
+		border-radius: 8px;
+		text-decoration: none;
+	}
+
+	:is(.button, button, select):not(:disabled, .active, :active):hover {
+		background: linear-gradient(#eeec, #cccc);
+	}
+
+	:is(.button, button, select):not(:disabled, .active):active {
+		box-shadow:
+			inset 0 4px 24px -4px #0008,
+			inset 0 16px 32px -16px #0004;
+	}
+
+	:is(.button, button, select):disabled {
+		color: #3337;
 	}
 
 	.breadcrumb {
@@ -109,14 +169,12 @@
 		height: 40px;
 		overflow: auto hidden;
 		scrollbar-width: thin;
-		background: #fffc;
 		border-radius: 8px;
 		backdrop-filter: blur(4px);
 		box-shadow:
 			0 3px 6px -4px #0002,
 			0 6px 16px #0001,
 			0 9px 28px 8px #0001;
-		color: black;
 	}
 
 	.toolbar > * {
@@ -124,26 +182,17 @@
 		margin: 0;
 		border: 0;
 		padding: 0 12px;
-		background: none;
 		align-content: center;
 	}
 
-	.toolbar :disabled {
-		opacity: .5;
+	.toolbar > :not(:first-child) {
+		border-top-left-radius: 0;
+		border-bottom-left-radius: 0;
 	}
 
-	.toolbar a {
-		color: inherit;
-	}
-
-	.toolbar > :is(a, button, select):not(:disabled, .active):hover {
-		background: #7777;
-	}
-
-	.toolbar > :is(a, button, select):not(:disabled, .active):active {
-		box-shadow:
-			inset 0 4px 24px -4px #0008,
-			inset 0 16px 32px -16px #0004;
+	.toolbar > :not(:last-child) {
+		border-top-right-radius: 0;
+		border-bottom-right-radius: 0;
 	}
 
 	.toolbar > .active {
@@ -162,9 +211,17 @@
 	}
 
 	@media (prefers-color-scheme: dark) {
-		.toolbar {
-			background: #333d;
-			color: white;
+		.button, button, select {
+			background: linear-gradient(#333d, #222d);
+			color: #eee;
+		}
+
+		:is(.button, button, select):not(:disabled, .active, :active):hover {
+			background: linear-gradient(#444d, #333d);
+		}
+
+		:is(.button, button, select):disabled {
+			color: #eee7;
 		}
 	}
 }

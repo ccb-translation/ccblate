@@ -39,12 +39,13 @@ const refresh = useAsyncState(async () => {
 				<tr>
 					<th>标题</th>
 					<th>更新时间</th>
+					<th>操作</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr v-for="row in localGlobalState.projects" :key="row.id">
 					<td>
-						<RouterLink :to="'/projects/' + encodeURIComponent(row.id)">
+						<RouterLink :to="`/projects/${row.id}`">
 							<template v-if="row.title">{{ row.title }}</template>
 							<i v-else>无标题</i>
 						</RouterLink>
@@ -52,6 +53,11 @@ const refresh = useAsyncState(async () => {
 					<td :title="'创建于 ' + new Date(row.created_at).toLocaleDateString()">
 						{{ new Date(row.updated_at).toLocaleDateString() }}
 						{{ new Date(row.updated_at).toLocaleTimeString() }}
+					</td>
+					<td>
+						<RouterLink :to="`/projects/${row.id}/options`">
+							选项
+						</RouterLink>
 					</td>
 				</tr>
 			</tbody>

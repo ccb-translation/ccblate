@@ -737,6 +737,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .annotation-header {
 	font-weight: bold;
+	background: #6663;
 }
 
 .annotation.selected {

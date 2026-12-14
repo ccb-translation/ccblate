@@ -1,3 +1,0 @@
-peerDependencyRules:
-  allowAny:
-    - 'vue'

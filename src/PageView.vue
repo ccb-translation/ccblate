@@ -258,7 +258,7 @@ function pointerEnd(event: PointerEvent) {
 			})
 		}
 		draggedAnnotation.value = undefined
-	} else if (event.type === 'pointerup' && p.isClick && activeCategoryId.value) {
+	} else if (event.type === 'pointerup' && event.button === 0 && p.isClick && activeCategoryId.value) {
 		const id = nanoid(8)
 		const rect = svg.value!.getBoundingClientRect()
 		const annotation: Annotation = {

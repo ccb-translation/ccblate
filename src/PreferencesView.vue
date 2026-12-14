@@ -1,6 +1,14 @@
 <script setup lang="ts">
+import { apiUsername, apiPassword } from './api.ts'
 import { preferences } from './model.ts'
 import LinkToHome from './LinkToHome.vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+function logout() {
+	apiUsername.value = apiPassword.value = ''
+	return router.push('/login')
+}
 </script>
 
 <template>
@@ -86,6 +94,9 @@ import LinkToHome from './LinkToHome.vue'
 		<button type="button" @click="preferences.wheelZoomSpeed = -preferences.wheelZoomSpeed">
 			反转滚轮方向
 		</button>
+		<h2>安全</h2>
+		<button @click="logout">退出登录</button>
+		<div>退出登录不会删除缓存的数据。要删除使用记录，请使用浏览器的清除数据功能。</div>
 	</div>
 </template>
 

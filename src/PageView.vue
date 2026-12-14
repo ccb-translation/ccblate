@@ -414,7 +414,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 				<div class="toolbar a">
 					<RouterLink :to="`/projects/${projectId}`" title="返回项目">
 						<svg class="icon" viewBox="0 0 96 96">
-							<path d="M80 48 22 48 51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
+							<path d="M80 48 22 48M51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
 						</svg>
 					</RouterLink>
 					<AsyncEffectButton

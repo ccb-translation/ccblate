@@ -59,6 +59,10 @@
 		accent-color: #a6c;
 	}
 
+	:root.measure {
+		background: url("pattern-light.svg") 0 0 / 96px 96px;
+	}
+
 	:root.measure #app {
 		margin: 32px auto;
 		padding: 32px;
@@ -80,6 +84,10 @@
 		:root {
 			background: #19161c;
 			color: #e4e0e4;
+		}
+
+		:root.measure {
+			background-image: url("pattern-dark.svg");
 		}
 
 		:root.measure #app {

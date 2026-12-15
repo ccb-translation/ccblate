@@ -60,45 +60,43 @@ const exportMeo = useExportAndDownloadProject(project =>
 </script>
 
 <template>
-	<div class="page-wrapper">
-		<ol class="breadcrumb">
-			<li><LinkToHome /></li>
-			<li><RouterLink :to="`/projects/${projectId}`">{{ localProjectMetadata?.title || projectId }}</RouterLink></li>
-			<li class="active">项目选项</li>
-		</ol>
-		<template v-if="localProject">
-			<h1>{{ localProjectMetadata?.title || projectId }}</h1>
-			<h2>导出</h2>
-			不含图片
-			<h3>ccblate项目数据</h3>
-			<Form submit-label="导出ccblate项目数据" :effect="exportProject" />
-			<h3>LabelPlus.txt</h3>
-			<Form submit-label="导出为LabelPlus.txt" :effect="exportLabelPlus">
-				<label>
-					小数位数
-					<input
-						v-model="preferences.labelPlusFractionDigits"
-						type="number"
-						min="1"
-						max="20"
-						step="1"
-						class="form-input"
-					>
-				</label>
-			</Form>
-			<h3>LabelPlusFX Meo JSON</h3>
-			<Form submit-label="导出为Meo JSON" :effect="exportMeo" />
-			<h2>统计</h2>
-			<dl>
-				<dt>页面数</dt>
-				<dd>{{ localProject.pages.length }}</dd>
-				<dt>标号数</dt>
-				<dd>{{ annotationCount }}</dd>
-				<dt>图片面积总体标准差</dt>
-				<dd>{{ areaVariance.toFixed(3) }}px²</dd>
-			</dl>
-		</template>
-	</div>
+	<ol class="breadcrumb">
+		<li><LinkToHome /></li>
+		<li><RouterLink :to="`/projects/${projectId}`">{{ localProjectMetadata?.title || projectId }}</RouterLink></li>
+		<li class="active">项目选项</li>
+	</ol>
+	<template v-if="localProject">
+		<h1>{{ localProjectMetadata?.title || projectId }}</h1>
+		<h2>导出</h2>
+		不含图片
+		<h3>ccblate项目数据</h3>
+		<Form submit-label="导出ccblate项目数据" :effect="exportProject" />
+		<h3>LabelPlus.txt</h3>
+		<Form submit-label="导出为LabelPlus.txt" :effect="exportLabelPlus">
+			<label>
+				小数位数
+				<input
+					v-model="preferences.labelPlusFractionDigits"
+					type="number"
+					min="1"
+					max="20"
+					step="1"
+					class="form-input"
+				>
+			</label>
+		</Form>
+		<h3>LabelPlusFX Meo JSON</h3>
+		<Form submit-label="导出为Meo JSON" :effect="exportMeo" />
+		<h2>统计</h2>
+		<dl>
+			<dt>页面数</dt>
+			<dd>{{ localProject.pages.length }}</dd>
+			<dt>标号数</dt>
+			<dd>{{ annotationCount }}</dd>
+			<dt>图片面积总体标准差</dt>
+			<dd>{{ areaVariance.toFixed(3) }}px²</dd>
+		</dl>
+	</template>
 </template>
 
 <style scoped>

@@ -13,22 +13,18 @@
 		box-sizing: border-box;
 	}
 
-	html,
-	body,
-	#app {
+	body {
 		margin: 0;
-		height: 100%;
-	}
-
-	#app::before {
-		content: "";
-		display: table;
 	}
 
 	:root {
 		line-height: 1.25;
 		overflow-wrap: anywhere;
 		text-autospace: normal;
+	}
+
+	#app {
+		min-height: 100vh;
 	}
 
 	table:not([border]) {
@@ -55,16 +51,21 @@
 		font: inherit;
 		color: inherit;
 	}
-
-	.router-link-active {
-		font-weight: bold;
-	}
 }
 
 @layer theme {
 	:root {
 		color: #222;
 		accent-color: #a6c;
+	}
+
+	:root.measure #app {
+		margin: 32px auto;
+		padding: 32px;
+		max-width: 864px;
+		min-height: calc(100svh - 64px);
+		background: white;
+		box-shadow: 0 0 16px #0004;
 	}
 
 	a {
@@ -81,6 +82,10 @@
 			color: #e4e0e4;
 		}
 
+		:root.measure #app {
+			background: #19161c;
+		}
+
 		a {
 			color: #c8f;
 		}
@@ -93,15 +98,13 @@
 	a:active {
 		color: #94c;
 	}
+
+	.router-link-active {
+		font-weight: bold;
+	}
 }
 
 @layer generic-components {
-	.page-wrapper {
-		margin: 8px auto;
-		padding: 0 8px;
-		max-width: 816px;
-	}
-
 	.icon {
 		width: 1em;
 		height: 1em;

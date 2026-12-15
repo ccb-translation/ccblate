@@ -164,7 +164,7 @@
 
 	.breadcrumb {
 		display: flex;
-		margin-block: 8px;
+		margin-block: 0 8px;
 		padding: 0;
 		flex-wrap: wrap;
 		list-style: none;
@@ -177,6 +177,7 @@
 	.breadcrumb > li + li::before {
 		content: "/";
 		padding-inline-end: .5em;
+		opacity: .5;
 	}
 
 	.breadcrumb > .active {

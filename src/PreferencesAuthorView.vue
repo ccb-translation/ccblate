@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import LinkToHome from './LinkToHome.vue'
 import { useRouter } from 'vue-router'
 import { useAsyncEffect } from './composables.ts'
@@ -8,6 +9,8 @@ import Form from './Form.vue'
 const router = useRouter()
 
 const goHome = useAsyncEffect(() => router.push('/'))
+
+const authorInputId = useId()
 </script>
 
 <template>
@@ -17,16 +20,17 @@ const goHome = useAsyncEffect(() => router.push('/'))
 	</ol>
 	<Form title="设置作者名" submit-label="确定" :effect="goHome">
 		<p>设置此浏览器中翻译与校对行为的用户。在发生这些行为之前，仍可随时修改。</p>
-		<label>
-			作者名
+		<div class="form">
+			<label :for="authorInputId">作者名</label>
 			<input
+				:id="authorInputId"
 				v-model="preferences.author"
 				type="text"
 				required
 				autocomplete="nickname"
 				class="form-input"
 			>
-		</label>
+		</div>
 	</Form>
 </template>
 

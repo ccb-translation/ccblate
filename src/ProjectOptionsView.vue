@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
+import { computed, watchEffect, useId } from 'vue'
 import { applyOperations, fetchProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject, jsonify, type Project } from './model.ts'
 import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
@@ -57,6 +57,8 @@ const exportLabelPlus = useExportAndDownloadProject(project =>
 	exportProjectAsLabelPlus(project, preferences.labelPlusFractionDigits), 'txt')
 const exportMeo = useExportAndDownloadProject(project =>
 	JSON.stringify(exportProjectAsMeo(project), undefined, 2), 'json')
+
+const fractionDigitsInputId = useId()
 </script>
 
 <template>
@@ -73,9 +75,10 @@ const exportMeo = useExportAndDownloadProject(project =>
 		<Form submit-label="导出ccblate项目数据" :effect="exportProject" />
 		<h3>LabelPlus.txt</h3>
 		<Form submit-label="导出为LabelPlus.txt" :effect="exportLabelPlus">
-			<label>
-				小数位数
+			<div>
+				<label :for="fractionDigitsInputId">小数位数</label>
 				<input
+					:id="fractionDigitsInputId"
 					v-model="preferences.labelPlusFractionDigits"
 					type="number"
 					min="1"
@@ -83,7 +86,7 @@ const exportMeo = useExportAndDownloadProject(project =>
 					step="1"
 					class="form-input"
 				>
-			</label>
+			</div>
 		</Form>
 		<h3>LabelPlusFX Meo JSON</h3>
 		<Form submit-label="导出为Meo JSON" :effect="exportMeo" />

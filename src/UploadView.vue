@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LinkToHome from './LinkToHome.vue'
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiUpload } from './api.ts'
@@ -61,6 +61,8 @@ const upload = useAsyncState(async () => {
 	})
 	await router.push('/projects/' + props.projectId)
 }, undefined, { immediate: false })
+
+const filesInputId = useId()
 </script>
 
 <template>
@@ -70,16 +72,17 @@ const upload = useAsyncState(async () => {
 		<li class="active">添加页面</li>
 	</ol>
 	<Form title="添加页面" submit-label="上传" :effect="upload">
-		<label>
-			图片文件
+		<div>
+			<label :for="filesInputId">图片文件</label>
 			<input
+				:id="filesInputId"
 				type="file"
 				accept="image/*"
 				multiple
 				:disabled="upload.isLoading.value"
 				@change="onFileInputChange"
 			>
-		</label>
+		</div>
 		<table>
 			<thead>
 				<tr>

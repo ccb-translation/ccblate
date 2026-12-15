@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LinkToHome from './LinkToHome.vue'
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiPOST } from './api.ts'
@@ -52,6 +52,9 @@ const create = useAsyncState(async () => {
 	})
 	await router.push('/projects/' + encodeURIComponent(id.value))
 }, undefined, { immediate: false })
+
+const projectIdInputId = useId()
+const titleInputId = useId()
 </script>
 
 <template>
@@ -60,14 +63,10 @@ const create = useAsyncState(async () => {
 		<li class="active">创建项目</li>
 	</ol>
 	<Form title="创建项目" submit-label="创建" :effect="create">
-		<label>
-			标题
-			<input v-model="title" type="text" class="form-input">
-		</label>
-		<label>
-			ID
-			<input v-model="id" type="text" class="form-input" pattern="^[A-Za-z0-9_\-]+$">
-		</label>
+		<label :for="titleInputId">标题</label>
+		<input :id="titleInputId" v-model="title" type="text" class="form-input">
+		<label :for="projectIdInputId">ID</label>
+		<input :id="projectIdInputId" v-model="id" type="text" class="form-input" pattern="^[A-Za-z0-9_\-]+$">
 	</Form>
 </template>
 

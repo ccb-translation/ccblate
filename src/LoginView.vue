@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LinkToHome from './LinkToHome.vue'
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiPOST, apiPassword, apiUsername } from './api.ts'
@@ -33,6 +33,9 @@ const login = useAsyncState(async () => {
 
 const username = ref('')
 const password = ref('')
+
+const passwordInputId = useId()
+const usernameInputId = useId()
 </script>
 
 <template>
@@ -41,25 +44,23 @@ const password = ref('')
 		<li class="active">登录</li>
 	</ol>
 	<Form title="登录" submit-label="登录" :effect="login">
-		<label>
-			项目@域
-			<input
-				v-model="username"
-				type="text"
-				autocomplete="username"
-				required
-				class="form-input"
-			>
-		</label>
-		<label>
-			令牌
-			<input
-				v-model="password"
-				type="password"
-				autocomplete="current-password"
-				required
-				class="form-input"
-			>
-		</label>
+		<label :for="usernameInputId">项目@域</label>
+		<input
+			:id="usernameInputId"
+			v-model="username"
+			type="text"
+			autocomplete="username"
+			required
+			class="form-input"
+		>
+		<label :for="passwordInputId">令牌</label>
+		<input
+			:id="passwordInputId"
+			v-model="password"
+			type="password"
+			autocomplete="current-password"
+			required
+			class="form-input"
+		>
 	</Form>
 </template>

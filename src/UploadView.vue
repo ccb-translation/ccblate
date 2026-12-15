@@ -72,8 +72,8 @@ const filesInputId = useId()
 		<li class="active">添加页面</li>
 	</ol>
 	<Form title="添加页面" submit-label="上传" :effect="upload">
+		<label :for="filesInputId">图片文件</label>
 		<div>
-			<label :for="filesInputId">图片文件</label>
 			<input
 				:id="filesInputId"
 				type="file"
@@ -82,23 +82,23 @@ const filesInputId = useId()
 				:disabled="upload.isLoading.value"
 				@change="onFileInputChange"
 			>
+			<table border="1">
+				<thead>
+					<tr>
+						<th>文件名</th>
+						<th>大小</th>
+						<th>进度</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="{ file, status } of files">
+						<td>{{ file.name }}</td>
+						<td>{{ file.size }}</td>
+						<td>{{ ' …✓✗'[status] }}</td>
+					</tr>
+				</tbody>
+			</table>
 		</div>
-		<table>
-			<thead>
-				<tr>
-					<th>文件名</th>
-					<th>大小</th>
-					<th>进度</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="{ file, status } of files">
-					<td>{{ file.name }}</td>
-					<td>{{ file.size }}</td>
-					<td>{{ ' …✓✗'[status] }}</td>
-				</tr>
-			</tbody>
-		</table>
 	</Form>
 </template>
 

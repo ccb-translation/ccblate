@@ -29,22 +29,26 @@ const wheelZoomSpeedInputId = useId()
 	<h2>翻译</h2>
 	<div class="form">
 		<label :for="authorInputId">作者名</label>
-		<input
-			:id="authorInputId"
-			v-model="preferences.author"
-			type="text"
-			autocomplete="nickname"
-			class="form-input"
-		>
-		<div class="form-text">修改作者名时，已有数据不会变化，曾经的自己将被视作其他用户。</div>
+		<div>
+			<input
+				:id="authorInputId"
+				v-model="preferences.author"
+				type="text"
+				autocomplete="nickname"
+				class="form-input"
+			>
+			<div class="form-text">修改作者名时，已有数据不会变化，曾经的自己将被视作其他用户。</div>
+		</div>
 	</div>
 	<h2>同步</h2>
 	<div class="form">
 		<label :for="autoSyncInputId">自动同步</label>
-		<label>
-			<input :id="autoSyncInputId" v-model="preferences.autoSync" type="checkbox">
-			启用
-		</label>
+		<div>
+			<label>
+				<input :id="autoSyncInputId" v-model="preferences.autoSync" type="checkbox">
+				启用
+			</label>
+		</div>
 		<label :for="autoSyncIntervalInputId">自动同步间隔</label>
 		<div>
 			<input
@@ -71,8 +75,8 @@ const wheelZoomSpeedInputId = useId()
 				<input v-model="preferences.wheelZoom" type="radio" :value="true">
 				缩放
 			</label>
+			<div class="form-text">Ctrl / ⌘ + 滚轮以使用另一功能</div>
 		</div>
-		<div class="form-text">Ctrl / ⌘ + 滚轮以使用另一功能</div>
 		<label :for="wheelScrollSpeedInputId">滚轮滚动速度</label>
 		<div>
 			<input
@@ -122,8 +126,10 @@ const wheelZoomSpeedInputId = useId()
 	<h2>安全</h2>
 	<div class="form">
 		<span>退出登录</span>
-		<div><button @click="logout">退出登录</button></div>
-		<div class="form-text">退出登录不会删除缓存的数据。要删除使用记录，请使用浏览器的清除数据功能。</div>
+		<div>
+			<button @click="logout">退出登录</button>
+			<div class="form-text">退出登录不会删除缓存的数据。要删除使用记录，请使用浏览器的清除数据功能。</div>
+		</div>
 	</div>
 </template>
 

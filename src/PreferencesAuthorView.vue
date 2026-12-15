@@ -18,19 +18,18 @@ const authorInputId = useId()
 		<li><LinkToHome /></li>
 		<li class="active">设置作者名</li>
 	</ol>
-	<Form title="设置作者名" submit-label="确定" :effect="goHome">
-		<p>设置此浏览器中翻译与校对行为的用户。在发生这些行为之前，仍可随时修改。</p>
-		<div class="form">
-			<label :for="authorInputId">作者名</label>
-			<input
-				:id="authorInputId"
-				v-model="preferences.author"
-				type="text"
-				required
-				autocomplete="nickname"
-				class="form-input"
-			>
-		</div>
+	<h1>设置作者名</h1>
+	<p>设置此浏览器中翻译与校对行为的用户。在发生这些行为之前，仍可随时修改。</p>
+	<Form submit-label="确定" :effect="goHome">
+		<label :for="authorInputId">作者名</label>
+		<input
+			:id="authorInputId"
+			v-model="preferences.author"
+			type="text"
+			required
+			autocomplete="nickname"
+			class="form-input"
+		>
 	</Form>
 </template>
 

@@ -51,6 +51,12 @@
 		font: inherit;
 		color: inherit;
 	}
+
+	fieldset {
+		margin: 0;
+		border: 0;
+		padding: 0;
+	}
 }
 
 @layer theme {
@@ -70,6 +76,12 @@
 		min-height: calc(100svh - 64px);
 		background: white;
 		box-shadow: 0 0 16px #0004;
+	}
+
+	@media (max-width: 600px) {
+		:root.measure #app {
+			padding: 24px;
+		}
 	}
 
 	a {
@@ -154,12 +166,36 @@
 		color: #3337;
 	}
 
+	.form {
+		margin-block: 1em;
+		display: grid;
+		grid-template-columns: 160px 1fr;
+		align-items: baseline;
+		gap: 8px;
+	}
+
 	.form-input {
 		min-height: 32px;
 		border: 1px solid #848084;
 		padding: 0 8px;
 		background: none;
 		border-radius: 8px;
+	}
+
+	.form-text {
+		font-size: 90%;
+		margin-block-start: 4px;
+	}
+
+	@media (max-width: 800px) {
+		.form {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+
+		.form > :nth-child(2n+3) {
+			margin-block-start: 12px;
+		}
 	}
 
 	.breadcrumb {

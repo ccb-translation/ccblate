@@ -18,7 +18,7 @@ const error = toRef(props.effect.error)
 <template>
 	<form @submit.prevent="props.effect.execute()">
 		<h1 v-if="title">{{ title }}</h1>
-		<fieldset v-if="$slots.default" :disabled="isLoading">
+		<fieldset v-if="$slots.default" :disabled="isLoading" class="form">
 			<slot />
 		</fieldset>
 		<button :disabled="isLoading">
@@ -34,24 +34,4 @@ const error = toRef(props.effect.error)
 </template>
 
 <style scoped>
-form {
-	display: flex;
-	flex-direction: column;
-}
-
-h1 {
-	margin: 0;
-}
-
-fieldset {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	border: 0;
-	padding: 0;
-}
-
-button {
-	align-self: start;
-}
 </style>

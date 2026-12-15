@@ -75,8 +75,8 @@ const fractionDigitsInputId = useId()
 		<Form submit-label="导出ccblate项目数据" :effect="exportProject" />
 		<h3>LabelPlus.txt</h3>
 		<Form submit-label="导出为LabelPlus.txt" :effect="exportLabelPlus">
+			<label :for="fractionDigitsInputId">小数位数</label>
 			<div>
-				<label :for="fractionDigitsInputId">小数位数</label>
 				<input
 					:id="fractionDigitsInputId"
 					v-model="preferences.labelPlusFractionDigits"

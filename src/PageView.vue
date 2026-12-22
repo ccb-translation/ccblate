@@ -366,6 +366,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 			<div class="canvas">
 				<svg
 					ref="svg"
+					:class="cursor"
 					:style="{ cursor }"
 					@pointerdown="pointerDown($event)"
 					@pointermove="pointerMove"
@@ -653,6 +654,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 .marker.ghost {
 	opacity: .5;
+}
+
+.canvas > svg.crosshair .marker {
+	cursor: url("brush.svg") 5 5, crosshair;
 }
 
 .toolbar {

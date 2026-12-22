@@ -607,7 +607,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 
 <style scoped>
 .root {
-	height: 100%;
+	height: 100vh;
 	display: flex;
 	flex-direction: column;
 }

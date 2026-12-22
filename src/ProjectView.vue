@@ -2,7 +2,7 @@
 import { watch, watchEffect } from 'vue'
 import { useAsyncState } from '@vueuse/core'
 import { fetchProject, useLocalProject } from './model.ts'
-import Form from './Form.vue'
+import AsyncEffectButton from './AsyncEffectButton.vue'
 
 const props = defineProps<{
 	projectId: string,
@@ -26,17 +26,31 @@ watch(() => props.projectId, () => refresh.execute())
 
 <template>
 	<div class="toolbar a">
-		<RouterLink :to="`/`" class="button">
-			返回
+		<RouterLink :to="`/`" class="button" title="返回项目列表">
+			<svg class="icon" viewBox="0 0 96 96">
+				<path d="M80 48 22 48M51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
+			</svg>
 		</RouterLink>
-		<Form submit-label="刷新" :effect="refresh" />
+		<AsyncEffectButton
+			:effect="refresh"
+			title="刷新"
+		>
+			<svg class="icon" viewBox="0 0 24 24">
+				<path fill="currentColor" d="M17.65 6.35A8 8 0 1019.73 14H17.65a6 6 0 11-1.43-6.22L13 11h7V4" />
+			</svg>
+		</AsyncEffectButton>
 		<span>{{ localProjectMetadata?.title || projectId }}</span>
 	</div>
 	<div class="toolbar b">
-		<RouterLink :to="`/projects/${projectId}/upload`" class="button">
-			上传
+		<RouterLink :to="`/projects/${projectId}/upload`" class="button" title="添加页面">
+			<svg class="icon inline" viewBox="0 0 12 12">
+				<path d="M2.5 6h7M6 2.5v7" stroke="currentColor" />
+			</svg>
 		</RouterLink>
-		<RouterLink :to="`/projects/${projectId}/options`" class="button">
+		<RouterLink :to="`/projects/${projectId}/options`" class="button" title="项目选项">
+			<svg class="icon inline" viewBox="0 0 24 24">
+				<path d="m13.6 9.9a6.5 6.5 0 00-8.9-8.2L9 6 6 9l-4.4-4.3a6.5 6.5 0 008.2 8.9l9.1 9.1a1 1 0 001.4 0l2.3-2.3a1 1 0 000-1.4" fill="currentColor" />
+			</svg>
 			项目选项
 		</RouterLink>
 	</div>

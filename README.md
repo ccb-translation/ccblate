@@ -39,4 +39,6 @@ pnpm dev
 
 功能图标来自[Material Design Icons](https://pictogrammers.com/library/mdi/)，有修改。
 
+登录页插图用到了[Sleep Icon Set](https://thenounproject.com/icon/feather-933103/)的图标，有修改。
+
 使用的开源库请参照package.json。

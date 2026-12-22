@@ -84,6 +84,12 @@
 		}
 	}
 
+	h1 {
+		margin-block: 1em .5em;
+		font-size: 2em;
+		font-weight: 300;
+	}
+
 	a {
 		color: #b6e;
 	}

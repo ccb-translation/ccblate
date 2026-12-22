@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, watchEffect, useId } from 'vue'
-import { applyOperations, fetchProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject, jsonify, type Project } from './model.ts'
+import { computed, ref, watchEffect, useId } from 'vue'
+import { applyOperations, updateProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject, jsonify, type Project } from './model.ts'
 import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
 import LinkToHome from './LinkToHome.vue'
@@ -34,6 +34,19 @@ const areaVariance = computed(() => {
 	return Math.sqrt(sum / localProject.value.pages.length)
 })
 
+const newTitle = ref('')
+const updateTitle = useAsyncEffect(async () => {
+	const id = props.projectId
+	const { project, metadata } = await updateProject(id, (_, metadata) => {
+		metadata.title = newTitle.value
+	})
+	if (id === props.projectId) {
+		localProject.value = project
+		localProjectMetadata.value = metadata
+	}
+	newTitle.value = ''
+})
+
 function download(content: Blob | string, filename: string) {
 	if (typeof content === 'string') {
 		content = new Blob([content], { type: 'text/plain;charset=utf-8' })
@@ -58,6 +71,7 @@ const exportLabelPlus = useExportAndDownloadProject(project =>
 const exportMeo = useExportAndDownloadProject(project =>
 	JSON.stringify(exportProjectAsMeo(project), undefined, 2), 'json')
 
+const newTitleInputId = useId()
 const fractionDigitsInputId = useId()
 </script>
 
@@ -69,6 +83,18 @@ const fractionDigitsInputId = useId()
 	</ol>
 	<template v-if="localProject">
 		<h1>{{ localProjectMetadata?.title || projectId }}</h1>
+		<h2>标题</h2>
+		<Form submit-label="重命名项目" :effect="updateTitle">
+			<label :for="newTitleInputId">新标题</label>
+			<input
+				:id="newTitleInputId"
+				v-model="newTitle"
+				type="text"
+				:placeholder="localProjectMetadata?.title"
+				required
+				class="form-input"
+			>
+		</Form>
 		<h2>导出</h2>
 		不含图片
 		<h3>ccblate项目数据</h3>

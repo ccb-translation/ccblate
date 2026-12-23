@@ -39,7 +39,9 @@ watch(() => props.projectId, () => refresh.execute())
 				<path fill="currentColor" d="M17.65 6.35A8 8 0 1019.73 14H17.65a6 6 0 11-1.43-6.22L13 11h7V4" />
 			</svg>
 		</AsyncEffectButton>
-		<span>{{ localProjectMetadata?.title || projectId }}</span>
+		<button @click="$event.view!.scrollTo(0, 0)" title="项目标题（点击滚动到顶部）">
+			{{ localProjectMetadata?.title || projectId }}
+		</button>
 	</div>
 	<div class="toolbar b">
 		<RouterLink :to="`/projects/${projectId}/upload`" class="button" title="添加页面">

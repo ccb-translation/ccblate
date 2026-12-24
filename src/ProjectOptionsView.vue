@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect, useId } from 'vue'
+import { ref, watchEffect, useId } from 'vue'
 import { exportProjectAsLabelPlus, exportProjectAsMeo, jsonify, preferences, type Project } from './model.ts'
 import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
@@ -13,32 +13,12 @@ const {
 	data: localProject,
 	metadata: localProjectMetadata,
 	update: updateProject,
+	statistics,
 } = useProject()
 watchEffect(() => {
 	document.title = `${localProjectMetadata.value?.title} 项目选项 · ccblate`
 })
 
-const annotationCount = computed(() =>
-	localProject.value?.pages.reduce((s, x) => s + x.annotations.length, 0))
-const aspectRatioUpperMedian = computed(() => {
-	const a = localProject.value?.pages.map(x => x.width / x.height).sort((a, b) => a - b)
-	if (!a?.length) return NaN
-	return a[a.length >> 1]!
-})
-const areaVariance = computed(() => {
-	if (!localProject.value) return NaN
-	let sum = 0
-	for (const page of localProject.value.pages) {
-		sum += page.width * page.height
-	}
-	const average = sum / localProject.value.pages.length
-	sum = 0
-	for (const page of localProject.value.pages) {
-		const x = (page.width * page.height - average)
-		sum += x * x
-	}
-	return Math.sqrt(sum / localProject.value.pages.length)
-})
 
 const newTitle = ref('')
 watchEffect(() => newTitle.value = localProjectMetadata.value?.title ?? '')
@@ -118,11 +98,11 @@ const fractionDigitsInputId = useId()
 			<dt>页面数</dt>
 			<dd>{{ localProject.pages.length }}</dd>
 			<dt>标号数</dt>
-			<dd>{{ annotationCount }}</dd>
+			<dd>{{ statistics.annotationCount }}</dd>
 			<dt>图片宽高比上中位数</dt>
-			<dd>{{ aspectRatioUpperMedian.toFixed(3) }}</dd>
+			<dd>{{ statistics.aspectRatioUpperMedian.value.toFixed(3) }}</dd>
 			<dt>图片面积总体标准差</dt>
-			<dd>{{ areaVariance.toFixed(3) }}px²</dd>
+			<dd>{{ statistics.areaStandardDeviation.value.toFixed(3) }}px²</dd>
 		</dl>
 	</template>
 </template>

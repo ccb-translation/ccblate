@@ -416,6 +416,29 @@ export function useLocalOperations(projectId: string) {
 			pendingOperations.value.splice(0, n)
 			operationCountInFlight.value = 0
 		}),
+		statistics: {
+			annotationCount: computed(() =>
+				optimisticProject.value?.pages.reduce((s, x) => s + x.annotations.length, 0)),
+			aspectRatioUpperMedian: computed(() => {
+				const a = optimisticProject.value?.pages.map(x => x.width / x.height).sort((a, b) => a - b)
+				if (!a?.length) return NaN
+				return a[a.length >> 1]!
+			}),
+			areaStandardDeviation: computed(() => {
+				if (!optimisticProject.value) return NaN
+				let sum = 0
+				for (const page of optimisticProject.value.pages) {
+					sum += page.width * page.height
+				}
+				const average = sum / optimisticProject.value.pages.length
+				sum = 0
+				for (const page of optimisticProject.value.pages) {
+					const x = (page.width * page.height - average)
+					sum += x * x
+				}
+				return Math.sqrt(sum / optimisticProject.value.pages.length)
+			}),
+		},
 	}
 }
 

@@ -124,10 +124,6 @@
 	a:active {
 		color: #94c;
 	}
-
-	.router-link-active {
-		font-weight: bold;
-	}
 }
 
 @layer generic-components {

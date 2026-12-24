@@ -20,6 +20,11 @@ watchEffect(() => {
 
 const annotationCount = computed(() =>
 	localProject.value?.pages.reduce((s, x) => s + x.annotations.length, 0))
+const aspectRatioUpperMedian = computed(() => {
+	const a = localProject.value?.pages.map(x => x.width / x.height).sort((a, b) => a - b)
+	if (!a?.length) return NaN
+	return a[a.length >> 1]!
+})
 const areaVariance = computed(() => {
 	if (!localProject.value) return NaN
 	let sum = 0
@@ -114,6 +119,8 @@ const fractionDigitsInputId = useId()
 			<dd>{{ localProject.pages.length }}</dd>
 			<dt>标号数</dt>
 			<dd>{{ annotationCount }}</dd>
+			<dt>图片宽高比上中位数</dt>
+			<dd>{{ aspectRatioUpperMedian.toFixed(3) }}</dd>
 			<dt>图片面积总体标准差</dt>
 			<dd>{{ areaVariance.toFixed(3) }}px²</dd>
 		</dl>

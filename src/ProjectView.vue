@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watchEffect } from 'vue'
+import { preferences } from './model.ts'
 import ProjectSyncButton from './ProjectSyncButton.vue'
 import { useProject } from './ProjectProvider.vue'
 
@@ -48,7 +49,10 @@ watchEffect(() => {
 					{{ i + 1 }}
 				</label>
 				<RouterLink :to="`/projects/${projectId}/${page.id}`">
-					<img :src="page.url">
+					<img
+						:src="page.url"
+						:style="{ filter: preferences.imageFilter }"
+					>
 					{{ page.filename }}
 					{{ page.annotations.length }}
 				</RouterLink>

@@ -17,6 +17,7 @@ const authorInputId = useId()
 const autoSyncIntervalInputId = useId()
 const wheelScrollSpeedInputId = useId()
 const wheelZoomSpeedInputId = useId()
+const imageFilterInputId = useId()
 </script>
 
 <template>
@@ -121,6 +122,26 @@ const wheelZoomSpeedInputId = useId()
 			<button type="button" @click="preferences.wheelZoomSpeed = -preferences.wheelZoomSpeed">
 				反转滚轮方向
 			</button>
+		</div>
+		<label :for="imageFilterInputId">图像滤镜</label>
+		<div>
+			<input
+				:id="imageFilterInputId"
+				v-model="preferences.imageFilter"
+				type="text"
+				placeholder="none"
+				class="form-input"
+			>
+			<button type="button" @click="preferences.imageFilter = ''">
+				清除
+			</button>
+			<button type="button" @click="preferences.imageFilter += 'invert(1)'">
+				反色
+			</button>
+			<button type="button" @click="preferences.imageFilter += 'hue-rotate(180deg)'">
+				反色相
+			</button>
+			<div class="form-text">使用CSS <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/filter">filter属性</a>语法。</div>
 		</div>
 	</div>
 	<h2>安全</h2>

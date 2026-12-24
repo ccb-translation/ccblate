@@ -447,6 +447,7 @@ const defaultPreferences = {
 	wheelZoom: true,
 	wheelScrollSpeed: 1,
 	wheelZoomSpeed: 1,
+	imageFilter: '',
 	labelPlusFractionDigits: 3,
 	autoSync: true,
 	autoSyncInterval: 5,

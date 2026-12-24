@@ -375,6 +375,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 							:width="page.width"
 							:height="page.height"
 							preserveAspectRatio="none"
+							:style="{ filter: preferences.imageFilter }"
 						/>
 						<g
 							v-for="(annotation, i) in page.annotations"

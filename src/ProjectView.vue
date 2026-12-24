@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { preferences } from './model.ts'
 import ProjectSyncButton from './ProjectSyncButton.vue'
 import { useProject } from './ProjectProvider.vue'
@@ -10,10 +10,14 @@ defineProps<{
 const {
 	data: localProject,
 	metadata: localProjectMetadata,
+	statistics,
 } = useProject()
 watchEffect(() => {
 	document.title = `${localProjectMetadata.value?.title} · ccblate`
 })
+
+const aspectRatioUpperMedian = computed(() => statistics.aspectRatioUpperMedian.value || 1)
+const columnWidth = computed(() => (Math.sqrt(aspectRatioUpperMedian.value * 40000)) + 'px')
 </script>
 
 <template>
@@ -86,7 +90,7 @@ watchEffect(() => {
 .media-grid {
 	padding: 64px 16px 16px;
 	display: grid;
-	grid-template-columns: repeat(auto-fill, 192px);
+	grid-template-columns: repeat(auto-fill, min(v-bind(columnWidth), 100%));
 	gap: 16px;
 	justify-content: space-evenly;
 }
@@ -98,8 +102,7 @@ watchEffect(() => {
 
 img {
 	width: 100%;
-	aspect-ratio: 1 / 1;
-	object-fit: cover;
-	object-position: left top;
+	aspect-ratio: v-bind(aspectRatioUpperMedian) / 1;
+	object-fit: scale-down;
 }
 </style>

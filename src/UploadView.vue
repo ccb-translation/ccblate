@@ -4,13 +4,18 @@ import { ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAsyncState } from '@vueuse/core'
 import { apiUpload } from './api.ts'
-import { updateProject, type Page } from './model.ts'
+import { type Page } from './model.ts'
 import Form from './Form.vue'
+import { useProject } from './ProjectProvider.vue'
 
 const props = defineProps<{
 	projectId: string,
 }>()
 
+const {
+	update: updateProject,
+	metadata,
+} = useProject()
 const router = useRouter()
 const files = ref<{ file: File, status: number }[]>([])
 
@@ -56,7 +61,7 @@ const upload = useAsyncState(async () => {
 		})
 		item.status = 2
 	}
-	await updateProject(props.projectId, data => {
+	await updateProject(data => {
 		data.pages = data.pages.concat(pages)
 	})
 	await router.push('/projects/' + props.projectId)
@@ -68,7 +73,7 @@ const filesInputId = useId()
 <template>
 	<ol class="breadcrumb">
 		<li><LinkToHome /></li>
-		<li><RouterLink :to="`/projects/${projectId}`">{{ projectId }}</RouterLink></li>
+		<li><RouterLink :to="`/projects/${projectId}`">{{ metadata?.title || projectId }}</RouterLink></li>
 		<li class="active">添加页面</li>
 	</ol>
 	<Form title="添加页面" submit-label="上传" :effect="upload">

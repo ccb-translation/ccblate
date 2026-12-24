@@ -1,27 +1,19 @@
 <script setup lang="ts">
-import { watch, watchEffect } from 'vue'
-import { useAsyncState } from '@vueuse/core'
-import { fetchProject, useLocalProject } from './model.ts'
+import { watchEffect } from 'vue'
 import AsyncEffectButton from './AsyncEffectButton.vue'
+import { useProject } from './ProjectProvider.vue'
 
-const props = defineProps<{
+defineProps<{
 	projectId: string,
 }>()
 const {
 	data: localProject,
 	metadata: localProjectMetadata,
-} = useLocalProject(() => props.projectId)
+	sync,
+} = useProject()
 watchEffect(() => {
 	document.title = `${localProjectMetadata.value?.title} · ccblate`
 })
-
-const refresh = useAsyncState(async () => {
-	const id = props.projectId
-	const { data } = await fetchProject(id)
-	if (id === props.projectId) localProject.value = data
-}, undefined)
-
-watch(() => props.projectId, () => refresh.execute())
 </script>
 
 <template>
@@ -32,7 +24,7 @@ watch(() => props.projectId, () => refresh.execute())
 			</svg>
 		</RouterLink>
 		<AsyncEffectButton
-			:effect="refresh"
+			:effect="sync"
 			title="刷新"
 		>
 			<svg class="icon" viewBox="0 0 24 24">

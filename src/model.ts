@@ -1,6 +1,5 @@
 import { computed, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue'
 import { StorageSerializers, toReactive, useLocalStorage, useSessionStorage } from '@vueuse/core'
-import { nanoid } from 'nanoid'
 import { klona } from 'klona/json'
 import { apiGET, apiPOST, apiUsername } from './api.ts'
 import { useAsyncEffect } from './composables.ts'
@@ -367,6 +366,16 @@ export function useLocalOperations(projectId: string) {
 	const operationCountInFlight = ref(0)
 	const canUndo = computed(() => pendingOperations.value.length > operationCountInFlight.value)
 	const canRedo = computed(() => !!redoStack.value.length)
+	let updatePromise: Promise<unknown> | undefined
+	const update = (callback: (data: Project, metadata: ProjectMetadata) => void | Promise<void>) => updatePromise = (async () => {
+		try {
+			await updatePromise
+		} catch {
+		}
+		const result = await updateProject(projectId, callback)
+		localProject.value = result.project
+		localMetadata.value = result.metadata
+	})()
 	return {
 		data: optimisticProject,
 		metadata: localMetadata,
@@ -397,14 +406,13 @@ export function useLocalOperations(projectId: string) {
 			committed = true
 			pendingOperations.value.push(redoStack.value.pop()!)
 		},
+		update,
 		sync: useAsyncEffect(async () => {
 			committed = true
 			const n = operationCountInFlight.value = pendingOperations.value.length
-			const result = await updateProject(projectId, project => {
+			await update(project => {
 				for (let i = 0; i < n; i++) applyOperation(project, pendingOperations.value[i]!)
 			})
-			localProject.value = result.project
-			localMetadata.value = result.metadata
 			pendingOperations.value.splice(0, n)
 			operationCountInFlight.value = 0
 		}),

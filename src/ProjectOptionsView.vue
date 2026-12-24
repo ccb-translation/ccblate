@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect, useId } from 'vue'
-import { applyOperations, updateProject, preferences, exportProjectAsLabelPlus, exportProjectAsMeo, useLocalProject, jsonify, type Project } from './model.ts'
+import { exportProjectAsLabelPlus, exportProjectAsMeo, jsonify, preferences, type Project } from './model.ts'
 import { useAsyncEffect } from './composables.ts'
 import Form from './Form.vue'
 import LinkToHome from './LinkToHome.vue'
+import { useProject } from './ProjectProvider.vue'
 
-const props = defineProps<{
+defineProps<{
 	projectId: string,
 }>()
 const {
 	data: localProject,
 	metadata: localProjectMetadata,
-	pendingOperations,
-} = useLocalProject(() => props.projectId)
+	update: updateProject,
+} = useProject()
 watchEffect(() => {
 	document.title = `${localProjectMetadata.value?.title} 项目选项 · ccblate`
 })
@@ -36,14 +37,9 @@ const areaVariance = computed(() => {
 
 const newTitle = ref('')
 const updateTitle = useAsyncEffect(async () => {
-	const id = props.projectId
-	const { project, metadata } = await updateProject(id, (_, metadata) => {
+	await updateProject((_, metadata) => {
 		metadata.title = newTitle.value
 	})
-	if (id === props.projectId) {
-		localProject.value = project
-		localProjectMetadata.value = metadata
-	}
 	newTitle.value = ''
 })
 
@@ -61,7 +57,7 @@ function download(content: Blob | string, filename: string) {
 
 const useExportAndDownloadProject = (exportFunction: (project: Project) => string, extension: string) => useAsyncEffect(() => {
 	download(exportFunction(
-		applyOperations(localProject.value!, pendingOperations.value),
+		localProject.value!,
 	), `${localProjectMetadata.value?.title}.${extension}`)
 })
 

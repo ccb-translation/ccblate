@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
-import { useEventListener, useIntervalFn, useMediaQuery } from '@vueuse/core'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
-import { preferences, useLocalOperations, type Annotation } from './model.ts'
-import AsyncEffectButton from './AsyncEffectButton.vue'
+import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import AnnotationNumberIcon from './AnnotationNumberIcon.vue'
+import AsyncEffectButton from './AsyncEffectButton.vue'
 import AuthorAndReviewers from './AuthorAndReviewers.vue'
+import { preferences, type Annotation } from './model.ts'
+import { useProject } from './ProjectProvider.vue'
 
 const props = defineProps<{
 	projectId: string,
 	pageId: string,
 }>()
-watch(() => props.projectId, () => {
-	// 完全想不出怎么才能方便地处理这个情况。
-	// 在传统多页应用中根本不需要考虑的问题，在SPA中源源不断地冒出。
-	location.reload()
-})
+
 const {
 	data: project,
 	metadata,
@@ -27,7 +24,7 @@ const {
 	canRedo,
 	redo,
 	sync,
-} = useLocalOperations(props.projectId)
+} = useProject()
 const pageIndex = computed(() => project.value?.pages.findIndex(x => x.id === props.pageId) ?? -1)
 const page = computed(() => project.value?.pages[pageIndex.value])
 const annotationCategories = computed(() => project.value?.annotation_categories ?? [])
@@ -347,14 +344,6 @@ async function reorderAnnotation(from: number, to: number) {
 	})
 	selectedAnnotationId.value = ''
 	selectAnnotation(fromAnnotation, false, false)
-}
-
-onMounted(sync.execute)
-{
-	const { pause, resume } = useIntervalFn(() => {
-		sync.execute()
-	}, () => preferences.autoSyncInterval * 60000, { immediate: false })
-	watchEffect(() => preferences.autoSync ? resume() : pause())
 }
 
 const isLargeScreen = useMediaQuery('(min-width: 800px)')

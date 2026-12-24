@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watchEffect } from 'vue'
-import AsyncEffectButton from './AsyncEffectButton.vue'
+import ProjectSyncButton from './ProjectSyncButton.vue'
 import { useProject } from './ProjectProvider.vue'
 
 defineProps<{
@@ -9,7 +9,6 @@ defineProps<{
 const {
 	data: localProject,
 	metadata: localProjectMetadata,
-	sync,
 } = useProject()
 watchEffect(() => {
 	document.title = `${localProjectMetadata.value?.title} · ccblate`
@@ -23,14 +22,7 @@ watchEffect(() => {
 				<path d="M80 48 22 48M51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
 			</svg>
 		</RouterLink>
-		<AsyncEffectButton
-			:effect="sync"
-			title="刷新"
-		>
-			<svg class="icon" viewBox="0 0 24 24">
-				<path fill="currentColor" d="M17.65 6.35A8 8 0 1019.73 14H17.65a6 6 0 11-1.43-6.22L13 11h7V4" />
-			</svg>
-		</AsyncEffectButton>
+		<ProjectSyncButton />
 		<button @click="$event.view!.scrollTo(0, 0)" title="项目标题（点击滚动到顶部）">
 			{{ localProjectMetadata?.title || projectId }}
 		</button>

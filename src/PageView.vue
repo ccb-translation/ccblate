@@ -3,7 +3,7 @@ import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
 import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import AnnotationNumberIcon from './AnnotationNumberIcon.vue'
-import AsyncEffectButton from './AsyncEffectButton.vue'
+import ProjectSyncButton from './ProjectSyncButton.vue'
 import AuthorAndReviewers from './AuthorAndReviewers.vue'
 import { preferences, type Annotation } from './model.ts'
 import { useProject } from './ProjectProvider.vue'
@@ -16,7 +16,6 @@ const props = defineProps<{
 const {
 	data: project,
 	metadata,
-	pendingOperationCount,
 	addOperation,
 	commit,
 	canUndo,
@@ -73,9 +72,7 @@ async function selectAnnotation(annotation: Annotation, focus: boolean, center: 
 useEventListener('keydown', event => {
 	if (!page.value) return
 	if (event.ctrlKey || event.metaKey) {
-		if (event.key === 's') {
-			sync.execute()
-		} else if (event.key === 'z' || event.key === 'Z' || event.key === 'y') {
+		if (event.key === 'z' || event.key === 'Z' || event.key === 'y') {
 			if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox' || event.target instanceof HTMLTextAreaElement) return
 			event.key === 'z' ? undo() : redo()
 		} else return
@@ -407,16 +404,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 							<path d="M80 48 22 48M51 19 22 48 51 77" fill="none" stroke-width="8" stroke="currentColor" />
 						</svg>
 					</RouterLink>
-					<AsyncEffectButton
-						:effect="sync"
-						:title="`立即同步（Ctrl+S / ⌘S）${pendingOperationCount ? `\n${pendingOperationCount} 次操作待同步` : ''}`"
-					>
-						<svg class="icon" viewBox="0 0 24 24">
-							<path fill="currentColor" :d="pendingOperationCount
-								? 'm12 18a6 6 90 005.3-8.8l1.46-1.46A8 8 90 0112 20v3l-4-4 4-4m0-14 4 4-4 4v-3a6 6 90 00-5.3 8.8l-1.46 1.46A8 8 90 0112 4'
-								: 'M17.65 6.35A8 8 0 1019.73 14H17.65a6 6 0 11-1.43-6.22L13 11h7V4'" />
-						</svg>
-					</AsyncEffectButton>
+					<ProjectSyncButton />
 					<button title="撤销（Ctrl+Z / ⌘Z）" :disabled="!canUndo" @click="undo">
 						<svg class="icon" viewBox="0 0 24 24">
 							<path fill="currentColor"

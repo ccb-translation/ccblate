@@ -36,12 +36,10 @@ const areaVariance = computed(() => {
 })
 
 const newTitle = ref('')
-const updateTitle = useAsyncEffect(async () => {
-	await updateProject((_, metadata) => {
-		metadata.title = newTitle.value
-	})
-	newTitle.value = ''
-})
+watchEffect(() => newTitle.value = localProjectMetadata.value?.title ?? '')
+const updateTitle = useAsyncEffect(() => updateProject((_, metadata) => {
+	metadata.title = newTitle.value
+}))
 
 function download(content: Blob | string, filename: string) {
 	if (typeof content === 'string') {
@@ -86,8 +84,6 @@ const fractionDigitsInputId = useId()
 				:id="newTitleInputId"
 				v-model="newTitle"
 				type="text"
-				:placeholder="localProjectMetadata?.title"
-				required
 				class="form-input"
 			>
 		</Form>

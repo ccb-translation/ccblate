@@ -90,7 +90,7 @@ const columnWidth = computed(() => (Math.sqrt(aspectRatioUpperMedian.value * 400
 .media-grid {
 	padding: 64px 16px 16px;
 	display: grid;
-	grid-template-columns: repeat(auto-fill, min(v-bind(columnWidth), 100%));
+	grid-template-columns: repeat(auto-fill, clamp(64px, v-bind(columnWidth), 100%));
 	gap: 16px;
 	justify-content: space-evenly;
 }
@@ -103,6 +103,7 @@ const columnWidth = computed(() => (Math.sqrt(aspectRatioUpperMedian.value * 400
 img {
 	width: 100%;
 	aspect-ratio: v-bind(aspectRatioUpperMedian) / 1;
+	max-height: calc(100vh - 128px);
 	object-fit: scale-down;
 }
 </style>

@@ -754,6 +754,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	}
 }
 
+.annotations textarea:focus {
+	background: var(--bg0);
+}
+
 .annotations pre {
 	grid-column: 2;
 	opacity: .75;

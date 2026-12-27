@@ -57,6 +57,8 @@
 
 @layer theme {
 	:root {
+		--bg0: white;
+		background: var(--bg0);
 		color: #222;
 		accent-color: #a6c;
 	}
@@ -70,7 +72,7 @@
 		padding: 32px;
 		max-width: 864px;
 		min-height: calc(100svh - 64px);
-		background: white;
+		background: var(--bg0);
 		box-shadow: 0 0 16px #0004;
 	}
 
@@ -96,16 +98,12 @@
 
 	@media (prefers-color-scheme: dark) {
 		:root {
-			background: #19161c;
+			--bg0: #19161c;
 			color: #e4e0e4;
 		}
 
 		:root.measure {
 			background-image: url("pattern-dark.svg");
-		}
-
-		:root.measure #app {
-			background: #19161c;
 		}
 
 		a {

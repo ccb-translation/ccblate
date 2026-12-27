@@ -103,7 +103,7 @@ const columnWidth = computed(() => (Math.sqrt(aspectRatioUpperMedian.value * 400
 img {
 	width: 100%;
 	aspect-ratio: v-bind(aspectRatioUpperMedian) / 1;
-	max-height: calc(100vh - 128px);
+	max-height: calc(100svh - 128px);
 	object-fit: scale-down;
 }
 </style>

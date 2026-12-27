@@ -23,10 +23,6 @@
 		text-autospace: normal;
 	}
 
-	#app {
-		min-height: 100vh;
-	}
-
 	table:not([border]) {
 		border-spacing: 0;
 	}

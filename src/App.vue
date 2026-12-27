@@ -232,7 +232,6 @@
 	.toolbar > * {
 		position: relative;
 		margin: 0;
-		border: 0;
 		padding: 0 12px;
 		align-content: center;
 	}
@@ -240,11 +239,13 @@
 	.toolbar > :not(:first-child) {
 		border-top-left-radius: 0;
 		border-bottom-left-radius: 0;
+		border-left: 0;
 	}
 
 	.toolbar > :not(:last-child) {
 		border-top-right-radius: 0;
 		border-bottom-right-radius: 0;
+		border-right: 0;
 	}
 
 	.toolbar > .active {

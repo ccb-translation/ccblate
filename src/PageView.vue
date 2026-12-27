@@ -156,8 +156,11 @@ const cursor = computed(() =>
 	: 'default')
 
 function pointerDown(event: PointerEvent, annotation?: Annotation) {
-	if (event.defaultPrevented) return
-	event.preventDefault()
+	// 本事件不调用preventDefault，按下后编辑框失焦、收起键盘是预期行为。
+	// 如果当前在svg上且事件发生在.marker上，即已处理过此事件，则穿透。
+	// 谨记：勿用stopPropagation。
+	if (!annotation && (event.target as HTMLElement).closest('.marker')) return
+	// 触摸屏会自动捕获指针，但鼠标和笔还是需要手动捕获。
 	svg.value!.setPointerCapture(event.pointerId)
 	if (annotation && !draggedAnnotation.value && event.button === 0) {
 		const annotationClient = normalizedToClient(annotation)

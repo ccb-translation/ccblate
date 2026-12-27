@@ -678,6 +678,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 	grid-template-columns: auto 160px auto;
 	gap: 4px;
 	overflow: auto;
+	overscroll-behavior: contain;
 	border-radius: 8px;
 	box-shadow: 0 4px 20px #0003;
 }
@@ -695,9 +696,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 .annotations {
 	flex: 1 0 0;
 	min-width: 0;
-	overflow: auto scroll;
 	display: grid;
 	align-content: start;
+	overflow: auto scroll;
+	overscroll-behavior: contain;
 }
 
 .annotation-header,

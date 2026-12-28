@@ -118,6 +118,22 @@
 	a:active {
 		color: #94c;
 	}
+
+	dialog h1 {
+		margin-block-start: 0;
+	}
+
+	dialog:modal {
+		border: 0;
+		padding: 32px;
+		background: var(--bg0);
+		box-shadow: 0 0 16px #0004;
+	}
+
+	dialog::backdrop {
+		background: #8884;
+		backdrop-filter: blur(4px);
+	}
 }
 
 @layer generic-components {

@@ -73,3 +73,9 @@ export async function apiUpload(file: Blob, filename?: string): Promise<{
 		markdown: `[${id}](${url})`,
 	}
 }
+
+export async function apiDeleteUpload(url: string): Promise<Response> {
+	const path = url.split(/\/-\/project\/\d+\//, 2)[1]
+	if (!path) throw '图片URL不正确，不知道如何删除'
+	return apiFetch(path, { method: 'DELETE' })
+}

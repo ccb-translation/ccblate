@@ -152,13 +152,6 @@ function zoomToWidth() {
 	transform.x = 0
 }
 
-function resetTransform() {
-	const rect = svg.value!.getBoundingClientRect()
-	transform.x = Math.max(0, (rect.width - page.value!.width) / 2)
-	transform.y = Math.max(0, (rect.height - page.value!.height) / 2)
-	transform.scale = 1
-}
-
 const zoomSelectOptions = computed(() => presetZoomFactors.includes(transform.scale)
 	? presetZoomFactors.slice().reverse()
 	: [...presetZoomFactors, transform.scale].sort((a, b) => b - a))
@@ -344,10 +337,10 @@ function wheel(event: WheelEvent) {
 }
 
 onMounted(() => {
-	resetTransform()
+	zoomToFit()
 })
 watch(() => props.pageId, () => {
-	resetTransform()
+	zoomToFit()
 	pointers.clear()
 	draggedAnnotation.value = undefined
 	selectedAnnotationId.value = ''
@@ -521,7 +514,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar d" v-if="isLargeScreen">
-					<button title="图片尺寸（点击恢复初始视图）" @click="resetTransform">
+					<button title="图片尺寸（点击恢复初始视图）" @click="zoomToFit">
 						{{ page.width }} × {{ page.height }}
 					</button>
 					<select :value="transform.scale" @change="zoomSelectChange">

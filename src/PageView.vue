@@ -108,6 +108,7 @@ const presetZoomFactors = [
 	1, 1.5, 2, 3, 4, 8, 16,
 ]
 const transform = reactive({ x: 0, y: 0, scale: 1 })
+const resetTransform = () => preferences.wheelZoom ? zoomToFit() : zoomToWidth()
 const svg = useTemplateRef('svg')
 
 function clientToNormalized(event: { clientX: number, clientY: number }): { x: number, y: number } {
@@ -337,10 +338,10 @@ function wheel(event: WheelEvent) {
 }
 
 onMounted(() => {
-	zoomToFit()
+	resetTransform()
 })
 watch(() => props.pageId, () => {
-	zoomToFit()
+	resetTransform()
 	pointers.clear()
 	draggedAnnotation.value = undefined
 	selectedAnnotationId.value = ''
@@ -514,7 +515,7 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar d" v-if="isLargeScreen">
-					<button title="图片尺寸（点击恢复初始视图）" @click="zoomToFit">
+					<button title="图片尺寸（点击恢复初始视图）" @click="resetTransform">
 						{{ page.width }} × {{ page.height }}
 					</button>
 					<select :value="transform.scale" @change="zoomSelectChange">

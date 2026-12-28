@@ -26,8 +26,14 @@ import KeyboardShortcut from './KeyboardShortcut.vue'
 		<dd>切换到第 1～10 个分组</dd>
 		<dt>左/中/右键拖动</dt>
 		<dd>平移画布</dd>
+		<dt><KeyboardShortcut pc="Ctrl  +" mac="⌘  +" /></dt>
+		<dd>放大</dd>
+		<dt><KeyboardShortcut pc="Ctrl  -" mac="⌘  -" /></dt>
+		<dd>缩小</dd>
 		<dt>鼠标滚轮</dt>
 		<dd>滚动或缩放画布（在<RouterLink to="/preferences">偏好设置</RouterLink>中选择）</dd>
+		<dt><KeyboardShortcut pc="Ctrl  0" mac="⌘  0" /></dt>
+		<dd>缩放到 100%</dd>
 	</dl>
 	<h3>选择工具</h3>
 	<dl>

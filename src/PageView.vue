@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { nanoid } from 'nanoid'
-import { computed, nextTick, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import AnnotationNumberIcon from './AnnotationNumberIcon.vue'
 import ProjectSyncButton from './ProjectSyncButton.vue'
 import AuthorAndReviewers from './AuthorAndReviewers.vue'
@@ -75,6 +75,12 @@ useEventListener('keydown', event => {
 		if (event.key === 'z' || event.key === 'Z' || event.key === 'y') {
 			if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox' || event.target instanceof HTMLTextAreaElement) return
 			event.key === 'z' ? undo() : redo()
+		} else if (event.key === '-' || event.key === '_') {
+			zoomTo(presetZoomFactors[Math.max(0, (presetZoomFactors.findIndex(x => x >= transform.scale) ?? presetZoomFactors.length) - 1)]!)
+		} else if (event.key === '=' || event.key === '+') {
+			zoomTo(presetZoomFactors.find(x => x > transform.scale) ?? presetZoomFactors.at(-1)!)
+		} else if (event.key === '0') {
+			zoomTo(1)
 		} else return
 	} else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
 		const i = page.value.annotations.findIndex(x => x.id === selectedAnnotationId.value)
@@ -97,6 +103,10 @@ useEventListener('keydown', event => {
 	event.preventDefault()
 })
 
+const presetZoomFactors = [
+	.05, .125, .25, 1 / 3, .5, 2 / 3, .75,
+	1, 1.5, 2, 3, 4, 8, 16,
+]
 const transform = reactive({ x: 0, y: 0, scale: 1 })
 const svg = useTemplateRef('svg')
 
@@ -121,6 +131,46 @@ function zoomAt(x: number, y: number, factor: number) {
 	transform.x -= (x - transform.x) * (factor - 1)
 	transform.y -= (y - transform.y) * (factor - 1)
 	transform.scale *= factor
+	updateDraggedAnnotation()
+}
+
+function zoomTo(scale: number) {
+	const rect = svg.value!.getBoundingClientRect()
+	zoomAt(rect.width / 2, rect.height / 2, scale / transform.scale)
+}
+
+function zoomToFit() {
+	const rect = svg.value!.getBoundingClientRect()
+	transform.scale = Math.max(0.05, Math.min(16, rect.width / page.value!.width, rect.height / page.value!.height))
+	transform.x = (rect.width - page.value!.width * transform.scale) / 2
+	transform.y = (rect.height - page.value!.height * transform.scale) / 2
+}
+
+function zoomToWidth() {
+	const rect = svg.value!.getBoundingClientRect()
+	zoomAt(rect.width / 2, rect.height / 2, rect.width / page.value!.width / transform.scale)
+	transform.x = 0
+}
+
+function resetTransform() {
+	const rect = svg.value!.getBoundingClientRect()
+	transform.x = Math.max(0, (rect.width - page.value!.width) / 2)
+	transform.y = Math.max(0, (rect.height - page.value!.height) / 2)
+	transform.scale = 1
+}
+
+const zoomSelectOptions = computed(() => presetZoomFactors.includes(transform.scale)
+	? presetZoomFactors.slice().reverse()
+	: [...presetZoomFactors, transform.scale].sort((a, b) => b - a))
+function zoomSelectChange(event: Event) {
+	const newValue = (event.target as HTMLSelectElement).value
+	if (newValue === 'zoomToFit') {
+		zoomToFit()
+	} else if (newValue === 'zoomToWidth') {
+		zoomToWidth()
+	} else {
+		zoomTo(+newValue)
+	}
 }
 
 const pointers = reactive(new Map<number, {
@@ -293,8 +343,11 @@ function wheel(event: WheelEvent) {
 	updateDraggedAnnotation()
 }
 
+onMounted(() => {
+	resetTransform()
+})
 watch(() => props.pageId, () => {
-	Object.assign(transform, { x: 0, y: 0, scale: 1 })
+	resetTransform()
 	pointers.clear()
 	draggedAnnotation.value = undefined
 	selectedAnnotationId.value = ''
@@ -468,11 +521,13 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 					</button>
 				</div>
 				<div class="toolbar d" v-if="isLargeScreen">
-					<button title="图片尺寸（点击恢复初始视图）" @click="transform.x = transform.y = 0, transform.scale = 1">
+					<button title="图片尺寸（点击恢复初始视图）" @click="resetTransform">
 						{{ page.width }} × {{ page.height }}
 					</button>
-					<select>
-						<option value="">{{ (transform.scale * 100).toFixed(0) }}%</option>
+					<select :value="transform.scale" @change="zoomSelectChange">
+						<option value="zoomToFit">适应页面</option>
+						<option value="zoomToWidth">适应宽度</option>
+						<option v-for="factor in zoomSelectOptions" :key="factor" :value="factor">{{ (factor * 100).toFixed(0) }}%</option>
 					</select>
 				</div>
 				<dialog class="categories" :open="categoriesVisible" @focusout="commit">
@@ -667,6 +722,10 @@ const isLargeScreen = useMediaQuery('(min-width: 800px)')
 .toolbar.d {
 	right: 0;
 	bottom: 0;
+}
+
+.toolbar.d > select {
+	field-sizing: content;
 }
 
 .categories {

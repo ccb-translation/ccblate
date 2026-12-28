@@ -45,7 +45,6 @@ const router = createRouter({
 		{
 			path: '/projects/:projectId',
 			component: ProjectProvider,
-			props: true,
 			children: [
 				{ path: '', component: ProjectView, props: true, meta: { layout: 'fluid' } },
 				{ path: ':pageId', component: PageView, props: true, meta: { layout: 'fluid' } },

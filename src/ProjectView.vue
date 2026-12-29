@@ -40,6 +40,7 @@ const rename = useAsyncEffect(async () => {
 		page.filename = filename
 	})
 	renameDialog.value!.close()
+	selectedPages.value.delete(id)
 })
 const deletePages = useAsyncEffect(async () => {
 	if (!window.confirm(`是否删除选中的 ${selectedPages.value.size} 页及其中全部标号？\n此操作不可撤销。`)) return

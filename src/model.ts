@@ -24,17 +24,20 @@ export type GlobalState = {
 	projects: ProjectMetadata[],
 }
 
+export function normalizeGlobalState(data: Partial<GlobalState>): GlobalState {
+	return {
+		projects: data.projects?.slice().sort((a, b) => b.updated_at - a.updated_at) ?? [],
+	}
+}
+
 export async function fetchGlobalState(): Promise<{
 	lastCommitId: string,
 	data: GlobalState,
 }> {
 	const response = await apiGET('repository/files/ccblate.json/raw?ref=main')
-	const data: Partial<GlobalState> = await response.json()
 	return {
 		lastCommitId: response.headers.get('X-Gitlab-Last-Commit-Id') ?? '',
-		data: {
-			projects: data.projects?.sort((a, b) => b.updated_at - a.updated_at) ?? [],
-		},
+		data: normalizeGlobalState(await response.json()),
 	}
 }
 
@@ -74,6 +77,18 @@ export type Page = {
 export type Project = {
 	annotation_categories: AnnotationCategory[],
 	pages: Page[],
+}
+
+// 文件名需要直观、稳定的排序方式。
+// 标准字符串比较有'10' < '2'，对页码来说是灾难。
+// 理论上，Intl的处理方式可能随软件升级而变化。
+// 但我打赌没有人敢改en-US locale。
+const compareFilename = Intl.Collator('en-US', { numeric: true }).compare
+function normalizeProject(data: Partial<Project>): Project {
+	return {
+		annotation_categories: data.annotation_categories ?? [],
+		pages: data.pages?.slice().sort((a, b) => compareFilename(a.filename, b.filename)) ?? [],
+	}
 }
 
 export function exportProjectAsLabelPlus(project: Project, precision: number): string {
@@ -130,13 +145,9 @@ export async function fetchProject(projectId: string): Promise<{
 	data: Project,
 }> {
 	const response = await apiGET(`repository/files/${encodeURIComponent(projectId + '/ccblate.json')}/raw?ref=main`)
-	const data: Partial<Project> = await response.json()
 	return {
 		lastCommitId: response.headers.get('X-Gitlab-Last-Commit-Id') ?? '',
-		data: {
-			annotation_categories: data.annotation_categories ?? [],
-			pages: data.pages ?? [],
-		},
+		data: normalizeProject(await response.json()),
 	}
 }
 
@@ -150,6 +161,7 @@ export async function updateProject(projectId: string, callback: (data: Project,
 	const oldMetadataJSON = jsonify(metadata)
 	const oldProjectJSON = jsonify(project.data)
 	await callback(project.data, metadata)
+	project.data = normalizeProject(project.data)
 	const newMetadataJSON = jsonify(metadata)
 	const newProjectJSON = jsonify(project.data)
 	if (oldMetadataJSON !== newMetadataJSON || oldProjectJSON !== newProjectJSON) {
